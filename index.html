@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 가족 게임방</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f3ea;--red:#e63946}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0b2a1d;color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;padding:32px 18px}
+main{max-width:720px;margin:0 auto}
+h1{font:clamp(34px,8vw,52px)/1.05 'Black Han Sans',sans-serif;margin:0 0 6px}
+h1 em{font-style:normal;color:var(--red)}
+.sub{opacity:.75;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+a.card{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:18px;transition:transform .15s,background .15s}
+a.card:hover,a.card:focus-visible{transform:translateY(-3px);background:rgba(255,255,255,.12);outline:none}
+.ico{font-size:40px;line-height:1}
+.card h2{font:24px 'Black Han Sans',sans-serif;margin:10px 0 4px}
+.card p{margin:0;font-size:14px;opacity:.8}
+.soon{opacity:.45;border-style:dashed;pointer-events:none}
+footer{margin-top:36px;font-size:12px;opacity:.5}
+</style></head><body><main>
+<h1>우리 가족<br><em>게임방</em></h1>
+<p class="sub">아이와 함께 만든 게임들을 모아 두는 곳</p>
+<div class="grid">
+  <a class="card" href="baseball/">
+    <div class="ico">⚾</div>
+    <h2>3D 야구</h2>
+    <p>타격·투구·수비·주루까지 직접! 3이닝 대결</p>
+  </a>
+  <!-- 새 게임을 추가할 때: 폴더(예: soccer/index.html)를 올리고 아래 카드를 복사해 고치면 됩니다 -->
+  <div class="card soon">
+    <div class="ico">＋</div>
+    <h2>다음 게임</h2>
+    <p>곧 추가 예정</p>
+  </div>
+</div>
+<footer>휴대폰·PC 브라우저에서 모두 플레이할 수 있어요.</footer>
+</main></body></html>
