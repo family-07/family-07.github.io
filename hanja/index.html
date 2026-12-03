@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한자 시험 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정한 공부 도우미, 아이가 혼자 눌러 보는 카드
+   IDEA: 한자 쓰기 공책 — 십자 칸이 그려진 큰 네모 한 칸
+   PICTURE: 가운데 큰 한자 칸(카드), 아래 보기 버튼
+   COLOUR/TYPE: 한지 흰색, 먹색, 채점 빨강 #d7263d, 연두 정답 #2a9d5c; Noto Serif TC + Gowun Dodum
+   LAYOUT: 위 탭(범위·방식), 가운데 카드, 아래 진행·점수 */
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#17140f);--card:light-dark(#fff,#221e17);--ink:light-dark(#1b1712,#f2ece0);--mute:light-dark(#7a7064,#a99f90);--line:light-dark(#e7dfd0,#3a3328);--red:#d7263d;--ok:#2a9d5c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Gowun Dodum',sans-serif;overflow-x:clip}
+.hz{font-family:'Noto Serif TC','Noto Serif CJK TC',serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:760px;margin:0 auto;padding:22px 16px 6px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 4px;font-weight:400}
+h1 b{color:var(--red);font-weight:400}
+.sub{color:var(--mute);margin:0 0 14px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lab{font-size:13px;color:var(--mute);width:100%;margin-bottom:-2px}
+</style>
+<header>
+<h1>한자 <b>시험</b> 연습</h1>
+<p class="sub">카드를 눌러 뜻을 보거나, 퀴즈로 맞혀 보세요. · <a href="../" style="color:inherit">게임방으로</a> · <a href="hanja-practice.pdf" style="color:var(--red)">인쇄용 연습지(PDF)</a></p>
+<div class="row" id="scope"><span class="lab">범위</span></div>
+<div class="row" id="mode"><span class="lab">방식</span></div>
+</header>
+<style>
+main{max-width:760px;margin:0 auto;padding:6px 16px 40px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 6px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:12px}
+.card{position:relative;margin:0 auto;width:min(100%,380px);aspect-ratio:1;background:var(--card);border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;text-align:center;box-shadow:6px 6px 0 var(--line);user-select:none}
+.card::before,.card::after{content:"";position:absolute;background:none;border:0 dashed var(--line)}
+.card::before{left:50%;top:0;bottom:0;border-left-width:1.5px}
+.card::after{top:50%;left:0;right:0;border-top-width:1.5px}
+.big{position:relative;z-index:1;font-size:clamp(110px,34vw,190px);line-height:1}
+.big.w{font-size:clamp(44px,13vw,84px);letter-spacing:.02em;padding:0 10px}
+.big.k{font-family:'Gowun Dodum',sans-serif;font-size:clamp(34px,10vw,54px);line-height:1.2;padding:0 16px}
+.back{position:absolute;z-index:1;bottom:16px;left:0;right:0;font-size:22px;background:color-mix(in srgb,var(--card) 88%,transparent);padding:4px}
+.back small{display:block;font-size:15px;color:var(--mute)}
+.tap{font-size:13px;color:var(--mute);text-align:center;margin-top:8px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.opt{min-height:60px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-size:19px}
+.opt.hzo{font-size:34px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card))}
+.nav{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 20px;border-radius:24px;border:2px solid var(--ink);background:var(--card);font-size:17px}
+.btn.main{background:var(--ink);color:var(--bg)}
+.done{text-align:center;padding:20px 0}
+.done .score{font-size:64px;color:var(--red);line-height:1}
+.wl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.wl span{border:1px solid var(--line);border-radius:8px;padding:4px 10px;background:var(--card);font-size:15px}
+.wl b{font-size:24px;font-weight:500;margin-right:6px}
+.foot{font-size:13px;color:var(--mute);margin-top:28px;line-height:1.6}
+</style>
+<main>
+<div class="bar"><i id="pg" style="width:0"></i></div>
+<div class="stat"><span id="cnt"></span><span id="sc"></span></div>
+<div id="stage"></div>
+<p class="foot">뜻·음은 한자능력검정시험 등에서 쓰는 대표 훈음이에요. 학교에서 배운 것과 다르면 학교 것을 따르세요. 메뉴 단어는 홍콩 쌀국수집 주문표 뜻으로 풀이했어요(走 = 빼 주세요, 少 = 적게). 원본의 ‘牛O’는 글자를 알 수 없어 뺐어요.</p>
+</main>
+<script>
+{
+const D={"s":[["漢","한나라 한"],["字","글자 자"],["日","날 일"],["子","아들 자"],["林","수풀 림"],["明","밝을 명"],["名","이름 명"],["夕","저녁 석"],["加","더할 가"],["力","힘 력"],["鳴","울 명"],["鳥","새 조"],["男","사내 남"],["田","밭 전"],["信","믿을 신"],["言","말씀 언"],["會","모일 회"],["義","옳을 의"],["中","가운데 중"],["國","나라 국"],["語","말씀 어"],["讀","읽을 독"],["者","사람 자"],["合","합할 합"],["成","이룰 성"],["對","대할 대"],["角","뿔 각"],["線","줄 선"],["士","선비 사"],["醫","의원 의"],["師","스승 사"],["電","번개 전"],["話","말씀 화"],["樂","즐길 락 / 노래 악"],["齒","이 치"],["價","값 가"],["廣","넓을 광"],["口","입 구"],["人","사람 인"],["入","들 입"],["八","여덟 팔"],["分","나눌 분"],["世","인간 세"],["大","큰 대"],["三","석 삼"],["川","내 천"],["十","열 십"],["韓","한국 한"],["民","백성 민"],["千","일천 천"],["花","꽃 화"],["草","풀 초"],["月","달 월"],["文","글월 문"],["出","날 출"],["馬","말 마"],["魚","물고기 어"],["天","하늘 천"],["地","땅 지"],["犬","개 견"],["肉","고기 육"],["石","돌 석"],["光","빛 광"],["化","될 화"],["門","문 문"],["外","바깥 외"],["老","늙을 로"],["運","옮길 운"],["思","생각 사"],["春","봄 춘"],["期","기약할 기"],["遇","만날 우"],["理","다스릴 리"],["毛","털 모"],["與","더불 여"],["溫","따뜻할 온"],["氣","기운 기"]],"m":[["小","작을 소"],["鍋","냄비 과"],["米","쌀 미"],["凉","서늘할 량"],["拌","버릴 반"],["紫","자줏빛 자"],["菜","나물 채"],["腸","창자 장"],["仔","자세할 자"],["腿","넓적다리 퇴"],["生","날 생"],["根","뿌리 근"],["油","기름 유"],["面","낯 면"],["筋","힘줄 근"],["腐","썩을 부"],["餃","교자 교"],["墨","먹 묵"],["丸","둥글 환"],["蘿","무 라"],["蔔","무 복"],["牛","소 우"],["辣","매울 랄"],["酸","실 산"],["非","아닐 비"],["常","항상 상"],["走","달릴 주"],["少","적을 소"],["芽","싹 아"],["紙","종이 지"],["巾","수건 건"]],"w":[["明火小鍋米線","명화소과미선","불 위 작은 냄비에 끓인 쌀국수"],["凉拌米線","양반미선","차갑게 무친 쌀국수"],["紫菜","자채","김"],["腸仔","장자","소시지"],["火腿","화퇴","햄"],["生根","생근","튀긴 밀 글루텐(면근)"],["油面筋","유면근","기름에 튀긴 글루텐 볼"],["魚腐","어부","튀긴 생선 어묵"],["菜肉餃","채육교","채소·고기 만두"],["墨魚丸","묵어환","갑오징어 완자"],["蘿蔔","나복","무"],["小小辣","소소랄","아주 조금 매운맛"],["小中辣","소중랄","조금~중간 매운맛"],["大辣","대랄","아주 매운맛"],["小酸","소산","조금 신맛"],["非常酸","비상산","아주 신맛"],["走酸","주산","신맛 빼기"],["少芽","소아","숙주 적게"],["芽菜","아채","숙주나물"],["走芽","주아","숙주 빼기"],["少米線","소미선","쌀국수 적게"],["走米線","주미선","쌀국수 빼기"],["走肉","주육","고기 빼기"],["紙巾","지건","휴지·냅킨"]]}
+;
+const SC=[['s','학교 한자 '+D.s.length],['m','메뉴 한자 '+D.m.length],['a','전체 '+(D.s.length+D.m.length)],['w','메뉴 단어 '+D.w.length],['x','틀린 것만']];
+const MO=[['card','카드 넘기기'],['q1','한자 → 뜻·음'],['q2','뜻·음 → 한자']];
+let scope='s',mode='card',list=[],i=0,flip=false,score=0,answered=false,wrong=[];
+let wrongBank=[];
+try{wrongBank=JSON.parse(localStorage.getItem('hanjaWrong')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('hanjaWrong',JSON.stringify(wrongBank))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const words=()=>D.w.map(([h,r,m])=>({h,a:r,b:m,w:1}));
+const chars=a=>a.map(([h,m])=>({h,a:m,w:0}));
+const pool=s=>s==='s'?chars(D.s):s==='m'?chars(D.m):s==='a'?chars(D.s.concat(D.m)):s==='w'?words():chars(D.s.concat(D.m)).concat(words()).filter(x=>wrongBank.includes(x.h));
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const $=id=>document.getElementById(id);
+function chips(){
+  $('scope').innerHTML='<span class="lab">범위</span>'+SC.map(([k,t])=>`<button class="chip" aria-pressed="${k===scope}" data-s="${k}">${t}${k==='x'?' ('+wrongBank.length+')':''}</button>`).join('');
+  $('mode').innerHTML='<span class="lab">방식</span>'+MO.map(([k,t])=>`<button class="chip" aria-pressed="${k===mode}" data-m="${k}">${scope==='w'&&k==='q2'?'뜻 → 단어':scope==='w'&&k==='q1'?'단어 → 읽기':t}</button>`).join('');
+}
+function start(){list=shuf(pool(scope));i=0;flip=false;score=0;answered=false;wrong=[];chips();draw()}
+function opts(cur){
+  const same=list.length>=4?list:pool(scope==='x'?'a':scope);
+  const others=shuf(same.filter(x=>x.h!==cur.h&&x.w===cur.w)).slice(0,3);
+  return shuf([cur].concat(others));
+}
+function draw(){
+  const n=list.length,st=$('stage');
+  $('pg').style.width=(n?i/n*100:0)+'%';
+  $('cnt').textContent=n?`${Math.min(i+1,n)} / ${n}`:'';
+  $('sc').textContent=mode==='card'?'':`맞힌 개수 ${score}`;
+  if(!n){st.innerHTML='<div class="done"><p>틀린 문제가 아직 없어요. 퀴즈를 먼저 풀어 보세요!</p></div>';return}
+  if(i>=n){
+    const pct=Math.round(score/n*100);
+    st.innerHTML=mode==='card'?`<div class="done"><p class="score">끝!</p><p>${n}개를 모두 봤어요.</p><div class="nav"><button class="btn main" data-a="again">다시 섞어서 보기</button></div></div>`:
+    `<div class="done"><p class="score">${pct}점</p><p>${n}문제 중 ${score}개 맞혔어요.</p>${wrong.length?'<p>틀린 문제</p><div class="wl">'+wrong.map(x=>`<span><b class="hz">${esc(x.h)}</b>${esc(x.a)}</span>`).join('')+'</div>':'<p>모두 맞혔어요!</p>'}<div class="nav"><button class="btn main" data-a="again">다시 풀기</button>${wrongBank.length?'<button class="btn" data-a="wrongonly">틀린 것만 연습</button>':''}</div></div>`;
+    $('pg').style.width='100%';return;
+  }
+  const c=list[i];
+  const label=c.w?`${esc(c.a)}<small>${esc(c.b)}</small>`:esc(c.a);
+  if(mode==='card'){
+    st.innerHTML=`<button class="card" data-a="flip" aria-label="카드 뒤집기"><span class="big hz${c.w?' w':''}">${esc(c.h)}</span>${flip?`<span class="back">${label}</span>`:''}</button><p class="tap">${flip?'':'카드를 누르면 뜻·음이 보여요'}</p><div class="nav"><button class="btn" data-a="prev">← 이전</button><button class="btn main" data-a="next">다음 →</button></div>`;
+    return;
+  }
+  const os=opts(c),rev=mode==='q2';
+  const qHtml=rev?`<span class="big k">${c.w?esc(c.b):esc(c.a)}</span>`:`<span class="big hz${c.w?' w':''}">${esc(c.h)}</span>`;
+  st.innerHTML=`<div class="card">${qHtml}</div><div class="opts">${os.map(o=>`<button class="opt${rev?' hzo hz':''}" data-o="${esc(o.h)}">${rev?esc(o.h):esc(o.a)}</button>`).join('')}</div><div class="nav" id="nx"></div>`;
+}
+function pick(btn){
+  if(answered)return;answered=true;
+  const c=list[i],ok=btn.dataset.o===c.h;
+  document.querySelectorAll('.opt').forEach(b=>{if(b.dataset.o===c.h)b.classList.add('right')});
+  if(ok){score++;wrongBank=wrongBank.filter(h=>h!==c.h)}else{btn.classList.add('wrong');wrong.push(c);if(!wrongBank.includes(c.h))wrongBank.push(c.h)}
+  save();$('sc').textContent=`맞힌 개수 ${score}`;
+  $('nx').innerHTML=`<button class="btn main" data-a="go">${ok?'정답! 다음 →':'다음 →'}</button>`;
+  $('nx').querySelector('button').focus();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){scope=b.dataset.s;start();return}
+  if(b.dataset.m){mode=b.dataset.m;start();return}
+  if(b.dataset.o){pick(b);return}
+  const a=b.dataset.a;
+  if(a==='flip'){flip=!flip;draw()}
+  else if(a==='next'){i++;flip=false;draw()}
+  else if(a==='prev'){i=Math.max(0,i-1);flip=false;draw()}
+  else if(a==='go'){i++;answered=false;draw()}
+  else if(a==='again')start();
+  else if(a==='wrongonly'){scope='x';start()}
+});
+document.addEventListener('keydown',e=>{
+  if(mode==='card'){if(e.key==='ArrowRight'){i=Math.min(i+1,list.length);flip=false;draw()}else if(e.key==='ArrowLeft'){i=Math.max(0,i-1);flip=false;draw()}else if(e.key===' '&&i<list.length){e.preventDefault();flip=!flip;draw()}}
+});
+start();
+}
+</script>
+</body></html>
