@@ -379,7 +379,7 @@ function batterT(p,load){const sw=p==null?0:p,tw=sstep((sw-.3)/.4),pl=p==null?0:
 const fielders=FP.map(([x,z],i)=>({g:player(TF,{glove:1,num:FNO[i],mask:i===1}),i,hx:x,hz:z,task:{k:'idle'}}));
 const pitcher=fielders[0].g,catcher=fielders[1].g;
 const ump=player(UMP,{mask:1});ump.position.set(0,0,-2);
-const batter=player(TB,{helmet:1,num:7});batter.position.set(.85,0,.1);batter.rotation.y=-Math.PI/2;batter.userData.noArms=true;batter.userData.legs[0].rotation.z=-.13;batter.userData.legs[1].rotation.z=.13;
+const batter=player(TB,{helmet:1,num:7});batter.position.set(.85,0,.1);batter.rotation.y=-Math.PI/2;batter.userData.noArms=true;{const gm=new THREE.MeshStandardMaterial({color:0x1b1b1b,roughness:.6});[batter.userData.elL,batter.userData.elR].forEach(e=>{const h=e.children[1];if(h){h.material=gm;h.scale.set(1.15,1.15,1.15)}})}batter.userData.legs[0].rotation.z=-.13;batter.userData.legs[1].rotation.z=.13;
 const batG=new THREE.Group();scene.add(batG);
 {const m=new THREE.Mesh(new THREE.CylinderGeometry(.034,.014,.84,14),new THREE.MeshStandardMaterial({color:0xd9b27c,roughness:.45}));m.position.y=.42;m.castShadow=true;batG.add(m);
   const k=new THREE.Mesh(new THREE.SphereGeometry(.022,10,8),new THREE.MeshStandardMaterial({color:0x2a1a10}));batG.add(k)}
@@ -392,10 +392,15 @@ function setBat(p,cy,dt,snap){cy=cy||.85;
   else{if(bcKey!==cy){bcKey=cy;bCurve=new THREE.CatmullRomCurve3(BK.map(k=>new THREE.Vector3(k.h[0],k.c!=null?cy+k.c:k.h[1],k.h[2])),false,'centripetal')}
     let i=0;while(i<BK.length-2&&p>BK[i+1].p)i++;const a=BK[i],b=BK[i+1],u=clamp((p-a.p)/(b.p-a.p),0,1);bCurve.getPoint((i+u)/(BK.length-1),batH);batQ.copy(a.q).slerp(b.q,u)}
   batG.position.copy(batH);batG.quaternion.copy(batQ);const bu=batter.userData;batter.updateMatrixWorld(true);
-  const hand2=_v2.copy(UPV).applyQuaternion(batQ).multiplyScalar(.1).add(batH);aimArm(bu.armL,bu.elL,bu.torso,batH);aimArm(bu.armR,bu.elR,bu.torso,hand2)}
+  const hb=_v.copy(UPV).applyQuaternion(batQ).multiplyScalar(.05).add(batH),ht=_v2.copy(UPV).applyQuaternion(batQ).multiplyScalar(.15).add(batH);ikArm(bu.armL,bu.elL,bu.torso,hb,1);ikArm(bu.armR,bu.elR,bu.torso,ht,-1)}
 const _a=new THREE.Vector3(),_b=new THREE.Vector3();
-function aimArm(sh,el,tor,target){tor.updateMatrixWorld(true);_a.copy(target);tor.worldToLocal(_a);_a.sub(sh.position);const len=_a.length();_a.normalize();
-  sh.quaternion.setFromUnitVectors(DNV,_a);el.rotation.set(0,0,0);sh.scale.set(1,clamp(len/.6,.5,1.4),1)}
+const _pl=new THREE.Vector3(),_el=new THREE.Vector3(),_iq=new THREE.Quaternion();
+function ikArm(sh,el,tor,target,side){const L1=.32,L2=.3;tor.updateMatrixWorld(true);_a.copy(target);tor.worldToLocal(_a);_a.sub(sh.position);
+  const d=clamp(_a.length(),.12,L1+L2-.002);_a.normalize();const c=clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1),ang=Math.acos(c);
+  _pl.set(side*.55,-1,-.25);_pl.addScaledVector(_a,-_pl.dot(_a)).normalize();
+  _el.copy(_a).multiplyScalar(Math.cos(ang)).addScaledVector(_pl,Math.sin(ang)).normalize();
+  sh.scale.set(1,1,1);sh.quaternion.setFromUnitVectors(DNV,_el);
+  _b.copy(_a).multiplyScalar(d).addScaledVector(_el,-L1).normalize();_iq.copy(sh.quaternion).invert();_b.applyQuaternion(_iq);el.quaternion.setFromUnitVectors(DNV,_b)}
 setBat(null,.85,0,1);
 
 /* 공·표시 */
