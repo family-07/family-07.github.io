@@ -13,7 +13,7 @@
 :root{color-scheme:dark;--ink:#fff;--bar:rgba(10,14,22,.88);--red:#e63946;--num:'Barlow Condensed','Black Han Sans',sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a12;color:var(--ink);font:15px/1.45 'Noto Sans KR',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#cv{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #bug{position:fixed;top:8px;left:8px;display:flex;align-items:stretch;background:var(--bar);border-radius:6px;overflow:hidden;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 #bug .tms{display:flex;flex-direction:column}
 #bug .tr{display:flex;align-items:center;height:26px;padding-right:8px;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -440,9 +440,9 @@ function trailTick(){const on=PL&&PL.trail&&ball.visible&&(B.st==='live'||(B.st=
   trGeo.attributes.position.needsUpdate=true;trGeo.attributes.color.needsUpdate=true}
 const CAM={bat:{p:V3(.3,1.55,-3.5),l:V3(-.25,1.0,14),f:[40,50,62]},cf:{p:V3(1.6,2.6,26.5),l:V3(0,1.0,0),f:[24,30,40]}};
 const camPos=CAM.bat.p.clone(),camLook=CAM.bat.l.clone();let camFov=45;
-function fovFor(set){const a=innerWidth/innerHeight;return a<.8?set[2]:a<1.2?set[1]:set[0]}
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-addEventListener('resize',resize);resize();
+function fovFor(set){const a=cam.aspect||1;return a<.8?set[2]:a<1.2?set[1]:set[0]}
+function resize(){const c=$('cv'),w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,250));if(window.visualViewport)visualViewport.addEventListener('resize',resize);resize();setTimeout(resize,300);
 
 /* ---------- 소리 ---------- */
 let AC=null,master=null,nbuf=null,soundOn=true;
@@ -500,7 +500,7 @@ function resetField(){fielders.forEach(f=>{f.g.position.set(f.hx,0,f.hz);f.g.rot
   runners.forEach(r=>{r.target=null;r.g.position.set(BP[r.base][0],0,BP[r.base][1]);r.g.rotation.y=Math.atan2(-BP[r.base][0],18.4-BP[r.base][1]);snapPose(r.g,RELAX)})}
 function newGame(){S={inning:1,half:0,ubh:CFG.ubh,outs:0,b:0,s:0,score:[0,0],line:[[0],[]],phase:'wait',nextAt:GT+1.6,lastType:-1,type:0,cell:[2,2],over:false,
     lu:[0,0],bat:[0,1].map(()=>Array.from({length:9},()=>({pa:0,ab:0,h:0,hr:0,bb:0}))),g:{hr:0,types:{},k:0,streak:0,dp:0},newAch:[],walkoff:false};
-  clearRunners();resetField();mark.visible=false;setTeams();paintCrowd();hud();ui();card('PLAY BALL',`${tName(0)} vs ${tName(1)}`);pinfo('');cheer(1.2);PC.x=0;PC.y=.8;snapCam()}
+  S.hintUntil=GT+9;clearRunners();resetField();mark.visible=false;setTeams();paintCrowd();hud();ui();card('PLAY BALL',`${tName(0)} vs ${tName(1)}`);pinfo('');cheer(1.2);PC.x=0;PC.y=.8;snapCam()}
 function next(d){S.phase='wait';S.nextAt=GT+d;ui()}
 function ready(){if(S.over)return;resetField();updNum();if(UB()){S.phase='cpuwait';S.nextAt=GT+.9}else S.phase='aim';hud();ui()}
 const curBat=()=>{const k=S.half,i=S.lu[k];return{n:(k===S.ubh?DEF_NO:OPP_NO)[i],name:k===S.ubh?CFG.lineup[i]:OPP_LU[i]}};
@@ -723,7 +723,8 @@ function replayTick(){const e=(GT-RP.st)*RP.speed+RP.t0;let i=0;while(i<RP.r.len
 
 /* ---------- 카메라·미니맵 ---------- */
 let snapNext=false;const snapCam=()=>{snapNext=true};
-function camTick(dt){let tp=CAM.bat.p,tl=CAM.bat.l,tf=fovFor(CAM.bat.f);
+const BATP=[V3(.3,1.55,-3.5),V3(.22,1.65,-4.4),V3(.12,1.75,-5.4)],BATL=[V3(-.25,1.0,14),V3(-.2,1.0,14),V3(-.12,1.0,14)];
+function camTick(dt){const ai=cam.aspect<.8?2:cam.aspect<1.2?1:0;let tp=BATP[ai],tl=BATL[ai],tf=[40,46,49][ai];
   if(RP){tp=RP.cp;tl=ball.position;tf=fovFor([38,46,58])}
   else if(S&&GT<slowUntil&&PL){tp=V3(2.7,1.65,-1.1);tl=ball.position;tf=fovFor([45,55,66])}
   else if(PL&&PL.kind==='hr'&&GT-PL.deadAt<1.5&&PL.batter&&runners.includes(PL.batter)){const g=PL.batter.g,h=g.rotation.y,fx=Math.sin(h),fz=Math.cos(h);tp=V3(g.position.x-fx*3.3,2.05,g.position.z-fz*3.3);tl=V3(g.position.x+fx*5,1.35,g.position.z+fz*5);tf=fovFor([40,50,60])}
@@ -752,7 +753,8 @@ function step(t,dt){
   if(S.phase==='cpuwait'&&t>=S.nextAt)cpuPitch();
   const batting=UB()&&!PL&&S.phase!=='play';
   if(batting){const v=inp();if(v.x||v.y){PC.x=clamp(PC.x-v.x*1.1*dt,-.5,.5);PC.y=clamp(PC.y+v.y*1.1*dt,.15,1.45)}}
-  pci.visible=batting&&started;if(pci.visible){pci.position.set(PC.x,PC.y,.02);const R=D().R;pci.scale.set(R,R,1)}
+  pci.visible=batting&&started;if(pci.visible){pci.position.set(PC.x,PC.y,.02);pci.quaternion.copy(cam.quaternion);const R=D().R;pci.scale.set(R,R,1)}
+  const hv=GT<(S.hintUntil||0);if(hv!==step.hv){step.hv=hv;$('bhint').style.display=hv?'':'none'}
   let batReq=null;
   if(S.phase!=='play'){fielders.forEach(f=>{if(f.i===0)return;if(f.i===1)setT(f.g,CROUCH,10);else if(P&&S.phase==='pitch')setReady(f.g);else setT(f.g,RELAX,5)});setT(ump,UMPC,6)}
   if(S.phase!=='play'){const pu=pitcher.userData,e=P?t-P.w0:99;let rr=3.2;
