@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>독서 미션</title>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f3ea;--mute:rgba(246,243,234,.68);--line:rgba(255,255,255,.16);--card:rgba(255,255,255,.07);--red:#e63946;--gold:#f4c95d;--ok:#6fd08c;--bg:#0b2a1d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans KR',system-ui,sans-serif;padding:18px 14px 90px}
+main{max-width:560px;margin:0 auto}
+a{color:var(--gold)}
+h1{font:30px/1.1 'Black Han Sans',sans-serif;margin:4px 0 2px}
+h1 em{font-style:normal;color:var(--red)}
+h2{font:22px/1.2 'Black Han Sans',sans-serif;margin:0 0 8px}
+h3{font-size:17px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.row{display:flex;gap:10px;align-items:center}
+.sp{flex:1;min-width:0}
+input[type=date]{min-width:0;-webkit-appearance:none;appearance:none}
+.big{font:34px/1 'Black Han Sans',sans-serif}
+.mute{color:var(--mute);font-size:14px}
+.bar{height:12px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:9px;transition:width .4s}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.cal div{aspect-ratio:1;border-radius:10px;border:1px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
+.cal div.on{border:2px solid var(--red);color:var(--ink);background:rgba(230,57,70,.18)}
+.cal div.on b{font-size:18px}
+.cal div.today{outline:2px solid var(--gold);outline-offset:1px}
+.story{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;color:inherit;font:inherit;cursor:pointer}
+.stamp{flex:none;width:54px;height:54px;border-radius:50%;border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font:13px/1.1 'Black Han Sans',sans-serif;color:var(--mute);text-align:center}
+.stamp.done{border:3px solid var(--red);color:var(--red);transform:rotate(-12deg);background:rgba(230,57,70,.1)}
+.stamp.wait{border:2px solid var(--gold);color:var(--gold)}
+button.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px;font:700 16px 'Noto Sans KR',sans-serif;background:var(--gold);color:#1b1b1b;cursor:pointer;margin-top:10px}
+button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.btn.red{background:var(--red);color:#fff}
+button.btn:disabled{opacity:.35}
+input[type=text],input[type=number],input[type=password],input[type=date],textarea{width:100%;font:16px 'Noto Sans KR',sans-serif;color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}
+label.lb{display:flex;justify-content:space-between;font-weight:700;margin:12px 0 5px;font-size:15px}
+label.lb small{font-weight:400;color:var(--mute)}
+small.over{color:var(--red)!important}
+.steps{display:flex;gap:4px;margin:0 0 14px}
+.steps span{flex:1;height:6px;border-radius:4px;background:rgba(255,255,255,.14)}
+.steps span.on{background:var(--gold)}
+.tip{background:rgba(244,201,93,.12);border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px;font-size:14px;margin:8px 0}
+.ev{display:flex;gap:8px;align-items:center;margin:0 0 8px}
+.ev b{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:13px}
+.pick{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:rgba(0,0,0,.2);border:2px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px;color:inherit;font:inherit;cursor:pointer}
+.pick.sel{border-color:var(--red);background:rgba(230,57,70,.14)}
+.pick .n{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700}
+.pick.sel .n{background:var(--red);border-color:var(--red);color:#fff}
+.sum{font-size:18px;line-height:1.6;background:rgba(0,0,0,.25);border-radius:12px;padding:14px}
+.sum u{text-decoration:none;border-bottom:2px solid var(--gold)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--red)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.top button{background:none;border:0;color:var(--ink);font-size:24px;padding:4px 8px;cursor:pointer}
+.hide{display:none!important}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:20px;font-size:14px;z-index:9;transition:opacity .3s}
+.foot{margin-top:24px;font-size:12px;color:var(--mute);text-align:center}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px 'Noto Sans KR';cursor:pointer}
+.seg button.sel{background:var(--ok);color:#102;border-color:var(--ok)}
+</style></head><body><main id="app"></main>
+<div id="toast" class="toast" style="opacity:0"></div>
+<script>
+/* ===== 구글 시트 기록 주소 (Apps Script 웹 앱 /exec 주소) ===== */
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycby09j_ItIOwAMypHBEK5njvHHKA0Os7PbyhNprIgtJ23z8HBfVdql_ScKXYlzC8aOYc/exec';
+
+/* ===== 첫 번째 책: 목차 사진 기준 (작품 5편, 심사평 p.152 전까지) ===== */
+const FIRST_BOOK = {id:'b1', title:'우리 집에 냄새가 산다', start:'2026-12-17', end:'2026-12-31', last:151,
+  chapters:[{t:'우리 집에 냄새가 산다',s:7},{t:'내 눈에만 보여요',s:35},{t:'김중만 씨는 한다면 한다',s:65},{t:'손잡을래?',s:91},{t:'매미가 울음을 그친 날',s:119}]};
+const LIM = {ev:25, who:12, what:25, why:25, title:15, titleWhy:40, q:40, a:20};
+const KEY = 'readingMission.v2', OLDKEY = 'readingMission.v1';
+
+/* ===== 날짜 ===== */
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+const TODAY = ymd(new Date());
+function dayList(a,b){const out=[]; const d=new Date(a+'T00:00:00'), e=new Date(b+'T00:00:00'); while(d<=e && out.length<120){out.push(ymd(d)); d.setDate(d.getDate()+1);} return out;}
+function daysLeft(end){const t=new Date(TODAY+'T00:00:00'), e=new Date(end+'T00:00:00'); return Math.max(0, Math.round((e-t)/864e5)+1);}
+function md(d){return (+d.slice(5,7))+'/'+(+d.slice(8));}
+
+/* ===== 저장 (휴대폰 + 구글 시트) ===== */
+function blankStory(){return {events:['','','','',''], picks:[], who:'', what:'', why:'', title:'', titleWhy:'', q:'', a:'', submitted:false, stamped:false, stampDate:'', parentMemo:''};}
+function makeBook(b){
+  const ch=b.chapters.map((c,i)=>({t:c.t, s:c.s, e:(i<b.chapters.length-1? b.chapters[i+1].s-1 : b.last)}));
+  return {id:b.id, title:b.title, start:b.start, end:b.end, chapters:ch, page:ch[0].s-1, days:{}, stories:ch.map(blankStory)};
+}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.books) return d;}catch(e){}
+  const S={pin:'', books:[makeBook(FIRST_BOOK)]};
+  try{ // 이전 버전 기록 옮기기
+    const o=JSON.parse(localStorage.getItem(OLDKEY));
+    if(o&&o.stories){const b=S.books[0]; b.page=o.page; b.days=o.days||{}; b.stories=o.stories; S.pin=o.pin||'';}
+  }catch(e){}
+  return S;
+}
+let S = load();
+function save(){localStorage.setItem(KEY, JSON.stringify(S));}
+function send(row){
+  if(!SHEET_URL) return;
+  try{fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({at:new Date().toISOString(), device:navigator.userAgent.slice(0,60)},row))});}catch(e){}
+}
+function storyRow(type,B,i){
+  const c=B.chapters[i], s=B.stories[i];
+  return {type, book:B.title, chapter:(i+1)+'. '+c.t, pages:c.s+'~'+c.e,
+    events:s.events.filter(e=>e.trim()).join(' / '), picks:s.picks.map(k=>s.events[k]).join(' → '),
+    who:s.who, what:s.what, why:s.why, title:s.title, titleWhy:s.titleWhy, q:s.q, a:s.a,
+    quiz: s.parentQuiz===undefined?'':(s.parentQuiz?'맞힘':'틀림'), memo:s.parentMemo||''};
+}
+
+/* ===== 공통 ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=$('#toast'); t.textContent=m; t.style.opacity=1; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.opacity=0,1800);}
+let view = {name:'list'};
+const B = () => S.books.find(b=>b.id===view.b);
+function go(v){view=v; render(); window.scrollTo(0,0);}
+function first(b){return b.chapters[0].s;} function last(b){return b.chapters[b.chapters.length-1].e;}
+function total(b){return last(b)-first(b)+1;}
+function readPages(b){return Math.max(0, Math.min(total(b), b.page-first(b)+1));}
+function readDone(b,i){return b.page >= b.chapters[i].e;}
+
+function render(){
+  const a=$('#app');
+  const v=view.name;
+  a.innerHTML = v==='list'?listView(): v==='add'?addView(): v==='home'?homeView(B()): v==='story'?storyView(B(),view.i,view.step||0): v==='parent'?parentView(B(),view.i): cardView(B(),view.i);
+  bind();
+}
+
+/* ===== 책 목록 ===== */
+function listView(){
+  const books=S.books.map(b=>{
+    const r=readPages(b), t=total(b), st=b.stories.filter(s=>s.stamped).length, dl=daysLeft(b.end);
+    const done = st===b.chapters.length;
+    return `<button class="story" data-book="${b.id}">
+      <div class="stamp ${done?'done':''}" style="font-size:16px">${done?'완독':st+'/'+b.chapters.length}</div>
+      <div class="sp"><b>「${esc(b.title)}」</b>
+        <div class="mute">${md(b.start)}~${md(b.end)} · ${b.chapters.length}편 · ${t}쪽 · ${done?'다 읽었어요 🎉':(dl>0?'D-'+(dl-1===0?'DAY':dl-1):'마감 지남')}</div>
+        <div class="bar" style="margin:6px 0 0;height:8px"><i style="width:${r/t*100}%"></i></div></div>
+      <div>›</div></button>`;}).join('');
+  return `
+  <a href="../" class="mute" style="text-decoration:none">‹ 게임방</a>
+  <h1>독서 <em>미션</em></h1>
+  <p class="sub">책 한 권씩 읽고, 이야기마다 미션을 하고 도장을 모아요</p>
+  <h2>내 책 목록</h2>
+  ${books}
+  <button class="btn ghost" id="addBook">＋ 새 책 추가하기</button>
+  <div class="foot">기록은 이 휴대폰과 ${SHEET_URL?'가족 구글 시트에':'(구글 시트 연결 전)'} 저장돼요.</div>`;
+}
+
+function addView(){
+  const t=new Date(); t.setDate(t.getDate()+14);
+  return `<div class="top"><button data-list>‹</button><div class="sp"><b>새 책 추가하기</b><div class="mute">엄마·아빠와 같이 적어요</div></div></div>
+  <div class="box">
+    <label class="lb">책 제목</label><input type="text" id="nbTitle" maxlength="40" placeholder="책 표지에 있는 제목">
+    <div class="row"><div class="sp"><label class="lb">시작일</label><input type="date" id="nbStart" value="${TODAY}"></div>
+      <div class="sp"><label class="lb">마감일</label><input type="date" id="nbEnd" value="${ymd(t)}"></div></div>
+    <label class="lb">차례 <small>한 줄에 하나: 제목 + 시작 쪽</small></label>
+    <textarea id="nbCh" rows="6" placeholder="1장 이름 7&#10;2장 이름 35&#10;3장 이름 65"></textarea>
+    <div class="mute" style="margin-top:4px">차례가 없는 책이면 비워 두세요. 한 권을 한 미션으로 해요.</div>
+    <label class="lb">마지막 이야기가 끝나는 쪽</label><input type="number" id="nbLast" inputmode="numeric" placeholder="예: 151">
+    <button class="btn" id="saveBook">책 추가</button>
+  </div>`;
+}
+
+/* ===== 한 권: 진도 + 도장판 ===== */
+function homeView(b){
+  const read=readPages(b), T=total(b), left=T-read, dl=daysLeft(b.end);
+  const perDay = dl>0 ? Math.ceil(left/dl) : left;
+  const n=b.chapters.length, stamped=b.stories.filter(s=>s.stamped).length;
+  const cal = dayList(b.start,b.end).map(d=>{const v=b.days[d];
+    return `<div class="${v?'on':''} ${d===TODAY?'today':''}">${v?`<b>✔</b>${+d.slice(8)}일`:md(d)}</div>`;}).join('');
+  const stories = b.chapters.map((st,i)=>{
+    const s=b.stories[i]; let cls='', txt='';
+    if(s.stamped){cls='done'; txt='참<br>잘했어요';}
+    else if(s.submitted){cls='wait'; txt='확인<br>대기';}
+    else if(readDone(b,i)){txt='미션<br>하기';}
+    else {txt=`p.${st.s}`;}
+    return `<button class="story" data-go="${i}">
+      <div class="stamp ${cls}">${txt}</div>
+      <div class="sp"><b>${n>1?(i+1)+'. ':''}${esc(st.t)}</b><div class="mute">p.${st.s}~${st.e} · ${st.e-st.s+1}쪽${s.title?` · 내 제목: 「${esc(s.title)}」`:''}</div></div>
+      <div>›</div></button>`;}).join('');
+  const td = b.days[TODAY];
+  return `<div class="top"><button data-list>‹</button><div class="sp"><b>「${esc(b.title)}」</b><div class="mute">${md(b.start)}~${md(b.end)}까지 읽기</div></div></div>
+  <div class="box">
+    <div class="row"><div class="sp"><div class="mute">읽은 쪽</div><div class="big">${read}<span style="font-size:18px"> / ${T}쪽</span></div></div>
+      <div style="text-align:right"><div class="mute">마감까지</div><div class="big">${dl>0?`D-${dl-1===0?'DAY':dl-1}`:'끝!'}</div></div></div>
+    <div class="bar"><i style="width:${read/T*100}%"></i></div>
+    <div class="mute">${left<=0?'다 읽었어요! 🎉':(dl>0?`남은 ${left}쪽 → 하루에 <b style="color:var(--gold)">${perDay}쪽</b>씩 읽으면 ${md(b.end)}에 끝나요`:`남은 ${left}쪽`)}</div>
+  </div>
+  <div class="box">
+    <h3>📖 오늘 어디까지 읽었니?</h3>
+    <div class="row"><input id="pg" type="number" inputmode="numeric" min="${first(b)}" max="${last(b)}" placeholder="마지막으로 읽은 쪽 번호" value="${td&&td.to?td.to:''}"><button class="btn" style="width:auto;margin:0;padding:11px 18px;white-space:nowrap;flex:none" id="savePg">기록</button></div>
+    <div class="mute" style="margin-top:6px">${td?`오늘 ${td.to}쪽까지 읽었어요 ✔ (${Math.max(0,td.to-Math.max(td.from,first(b)-1))}쪽)`:'책 아래쪽에 있는 쪽 번호를 적어요'}</div>
+    <div class="cal">${cal}</div>
+  </div>
+  <h2 style="margin-top:22px">도장판 <span class="mute" style="font:14px 'Noto Sans KR'">${stamped}/${n}</span></h2>
+  <p class="mute" style="margin:-4px 0 10px">한 편을 다 읽으면 미션을 하고, 엄마·아빠 확인을 받으면 도장이 찍혀요.</p>
+  ${stories}
+  <div class="foot"><a href="#" id="exportAll">이 책 기록 복사하기</a>${SHEET_URL?' · <a href="#" id="resend">구글 시트에 다시 보내기</a>':''}${b.id!=='b1'?' · <a href="#" id="delBook">책 지우기</a>':''}</div>`;
+}
+
+/* ===== 이야기 미션 (4단계) ===== */
+const STEPS = ['사건 적기','중요한 3개','한 줄 요약','제목·퀴즈'];
+function counter(id, val, lim){const n=[...(val||'')].length; return `<small id="c_${id}" class="${n>lim?'over':''}">${n}/${lim}</small>`;}
+function storyView(b, i, step){
+  const st=b.chapters[i], s=b.stories[i];
+  const head = `<div class="top"><button data-home>‹</button><div class="sp"><b>${esc(st.t)}</b><div class="mute">「${esc(b.title)}」 p.${st.s}~${st.e}</div></div></div>`;
+  if(s.stamped||s.submitted) return cardView(b,i);
+  if(!readDone(b,i)){
+    return head+`<div class="box"><h3>아직 다 안 읽었어요</h3><p class="mute">${st.e}쪽까지 읽고 쪽 번호를 기록하면 미션이 열려요. 지금 기록된 쪽: ${b.page<first(b)?'없음':b.page+'쪽'}</p>
+      <button class="btn ghost" data-home>돌아가기</button></div>`;
+  }
+  const bar = `<div class="steps">${STEPS.map((_,k)=>`<span class="${k<=step?'on':''}"></span>`).join('')}</div>`;
+  let body='';
+  if(step===0){
+    body=`<h2>① 무슨 일이 있었지?</h2>
+    <div class="tip">기억나는 <b>사건</b>을 3~5개만 적어요. 한 칸에 한 사건, 짧게!<br>예시 모양: "주인공이 ○○를 발견했다"</div>
+    ${s.events.map((e,k)=>`<div class="ev"><b>${k+1}</b><div class="sp"><input type="text" data-ev="${k}" maxlength="${LIM.ev}" value="${esc(e)}" placeholder="${k<3?'사건 '+(k+1):'(써도 되고 안 써도 돼요)'}"></div></div>`).join('')}
+    <div class="mute">한 칸에 ${LIM.ev}자까지 · 책을 보지 않고 기억나는 대로</div>
+    <button class="btn" id="next0">다음</button>`;
+  } else if(step===1){
+    const evs=s.events.map((e,k)=>({e,k})).filter(x=>x.e.trim());
+    body=`<h2>② 가장 중요한 3개</h2>
+    <div class="tip">이 사건이 <b>없으면 이야기가 안 되는 것</b> 3개만 골라요.<br>일어난 순서대로 눌러요 (1→2→3).</div>
+    ${evs.map(x=>{const p=s.picks.indexOf(x.k);return `<button class="pick ${p>=0?'sel':''}" data-pick="${x.k}"><span class="n">${p>=0?p+1:''}</span><span>${esc(x.e)}</span></button>`;}).join('')}
+    <div class="mute">${s.picks.length}/3 골랐어요 · 다시 누르면 취소</div>
+    <button class="btn" id="next1" ${s.picks.length===3?'':'disabled'}>다음</button>
+    <button class="btn ghost" data-step="0">이전</button>`;
+  } else if(step===2){
+    body=`<h2>③ 한 줄로 말하면?</h2>
+    <div class="tip">고른 3개 사건을 보고, 이야기 전체를 <b>한 문장</b>으로.</div>
+    <div class="mute" style="margin-bottom:6px">${s.picks.map((k,n)=>`${n+1}. ${esc(s.events[k])}`).join('<br>')}</div>
+    <label class="lb">누가 ${counter('who',s.who,LIM.who)}</label><input type="text" data-f="who" maxlength="${LIM.who}" value="${esc(s.who)}" placeholder="주인공 이름이나 누구">
+    <label class="lb">무엇을 했나 ${counter('what',s.what,LIM.what)}</label><input type="text" data-f="what" maxlength="${LIM.what}" value="${esc(s.what)}" placeholder="가장 큰 일">
+    <label class="lb">왜 그랬을까 / 그래서 어떻게 됐나 ${counter('why',s.why,LIM.why)}</label><input type="text" data-f="why" maxlength="${LIM.why}" value="${esc(s.why)}" placeholder="이유나 결과">
+    <label class="lb" style="margin-top:16px">미리 보기</label>
+    <div class="sum" id="prev">${sumHTML(s)}</div>
+    <button class="btn" id="next2">다음</button>
+    <button class="btn ghost" data-step="1">이전</button>`;
+  } else {
+    body=`<h2>④ 내가 짓는 제목 & 퀴즈</h2>
+    <label class="lb">내가 붙이고 싶은 새 제목 ${counter('title',s.title,LIM.title)}</label><input type="text" data-f="title" maxlength="${LIM.title}" value="${esc(s.title)}" placeholder="원래 제목 말고 나만의 제목">
+    <label class="lb">왜 이 제목? ${counter('titleWhy',s.titleWhy,LIM.titleWhy)}</label><input type="text" data-f="titleWhy" maxlength="${LIM.titleWhy}" value="${esc(s.titleWhy)}" placeholder="이유 한 줄">
+    <div class="tip" style="margin-top:16px">엄마·아빠가 풀 <b>퀴즈</b>를 하나 내요. 책을 읽어야만 알 수 있는 문제로!</div>
+    <label class="lb">문제 ${counter('q',s.q,LIM.q)}</label><input type="text" data-f="q" maxlength="${LIM.q}" value="${esc(s.q)}" placeholder="예: ○○는 왜 ○○했을까?">
+    <label class="lb">정답 ${counter('a',s.a,LIM.a)}</label><input type="password" data-f="a" maxlength="${LIM.a}" value="${esc(s.a)}" placeholder="정답 (가려져요)">
+    <button class="btn red" id="submit">엄마·아빠한테 확인받기</button>
+    <button class="btn ghost" data-step="2">이전</button>`;
+  }
+  return head+bar+`<div class="box">${body}</div>`;
+}
+function sumHTML(s){
+  const w=s.who.trim()||'(누가)', m=s.what.trim()||'(무엇을)', y=s.why.trim()||'(왜)';
+  return `<u>${esc(w)}</u>이(가) <u>${esc(m)}</u>.<br><span style="font-size:15px;color:var(--mute)">왜? </span><u>${esc(y)}</u>`;
+}
+function sumText(s){return `${s.who.trim()}이(가) ${s.what.trim()}. (왜? ${s.why.trim()})`;}
+
+/* ===== 결과 카드 ===== */
+function cardView(b,i){
+  const st=b.chapters[i], s=b.stories[i];
+  return `<div class="top"><button data-home>‹</button><div class="sp"><b>${esc(st.t)}</b><div class="mute">${s.stamped?`도장 받은 날 ${s.stampDate}`:'엄마·아빠 확인 기다리는 중'}</div></div>
+    <div class="stamp ${s.stamped?'done':'wait'}">${s.stamped?'참<br>잘했어요':'확인<br>대기'}</div></div>
+  <div class="box"><h3>한 줄 요약</h3><div class="sum">${sumHTML(s)}</div></div>
+  <div class="box"><h3>중요한 사건 3개</h3><div>${s.picks.map((k,n)=>`${n+1}. ${esc(s.events[k])}`).join('<br>')}</div>
+    <div class="mute" style="margin-top:8px">고르지 않은 사건: ${s.events.filter((e,k)=>e.trim()&&!s.picks.includes(k)).map(esc).join(' / ')||'없음'}</div></div>
+  <div class="box"><h3>내가 지은 제목</h3><div style="font-size:18px">「${esc(s.title)||'-'}」</div><div class="mute">${esc(s.titleWhy)}</div></div>
+  <div class="box"><h3>퀴즈</h3><div>Q. ${esc(s.q)||'-'}</div>${s.stamped?`<div class="mute">정답: ${esc(s.a)}</div>`:''}</div>
+  ${s.parentMemo?`<div class="box"><h3>엄마·아빠 한마디</h3><div>${esc(s.parentMemo)}</div></div>`:''}
+  ${s.stamped?`<button class="btn ghost" data-copy="${i}">이 기록 복사하기</button>`:
+   `<button class="btn red" data-parent="${i}">👨‍👩‍👧 엄마·아빠 확인하기</button>
+    <button class="btn ghost" data-edit="${i}">고치러 가기</button>`}`;
+}
+
+/* ===== 부모 확인 ===== */
+function pinField(){return `<label class="lb" style="margin-top:16px">${S.pin?'부모 비밀번호':'부모 비밀번호 만들기 (숫자 4자리)'}</label>
+    <input type="password" id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
+    ${S.pin?'':'<div class="mute" style="margin-top:4px">처음 한 번 정해요. 아이가 모르게 해 주세요.</div>'}`;}
+function checkPin(){const pin=($('#pin')||{}).value?.trim()||'';
+  if(!S.pin){ if(!/^\d{4}$/.test(pin)){toast('숫자 4자리로 정해 주세요');return false;} S.pin=pin; return true;}
+  if(pin!==S.pin){toast('비밀번호가 달라요');return false;} return true;}
+function parentView(b,i){
+  const st=b.chapters[i], s=b.stories[i];
+  return `<div class="top"><button data-back="${i}">‹</button><div class="sp"><b>엄마·아빠 확인</b><div class="mute">${esc(st.t)}</div></div></div>
+  <div class="box">
+    <div class="tip">휴대폰을 받아서 엄마·아빠가 직접 확인해 주세요. 아래를 <b>모두 체크</b>해야 도장이 찍혀요.</div>
+    <h3>1) 말로 설명 듣기</h3>
+    <div class="chk"><input type="checkbox" class="pc"><div>책을 덮고, 고른 <b>사건 3개를 말로</b> 설명할 수 있었다</div></div>
+    <div class="chk"><input type="checkbox" class="pc"><div>"왜 그 3개를 골랐어? 나머지는 왜 뺐어?"에 자기 말로 답했다</div></div>
+    <div class="chk"><input type="checkbox" class="pc"><div>요약이 뒤표지·책 소개 글을 옮겨 적은 것이 아니다</div></div>
+    <h3 style="margin-top:16px">2) 아이가 낸 퀴즈 풀기</h3>
+    <div class="sum" style="font-size:16px">Q. ${esc(s.q)||'(퀴즈 없음)'}</div>
+    <div class="row" style="margin-top:8px"><button class="btn ghost" style="margin:0" id="showA">정답 보기</button></div>
+    <div id="ans" class="mute hide" style="margin-top:6px">아이의 정답: <b style="color:var(--ink)">${esc(s.a)}</b></div>
+    <div class="seg" style="margin-top:10px"><button data-quiz="1">맞혔다</button><button data-quiz="0">틀렸다</button></div>
+    <label class="lb" style="margin-top:16px">아이에게 한마디 <small>선택</small></label>
+    <input type="text" id="memo" maxlength="60" placeholder="잘한 점 한 가지">
+    ${pinField()}
+    <button class="btn red" id="stampBtn">도장 찍기</button>
+    <button class="btn ghost" id="returnBtn">다시 해 오라고 돌려보내기</button>
+  </div>`;
+}
+
+/* ===== 이벤트 ===== */
+function bind(){
+  const on=(sel,fn)=>document.querySelectorAll(sel).forEach(el=>el.onclick=()=>fn(el));
+  on('[data-list]',()=>go({name:'list'}));
+  on('[data-book]',el=>go({name:'home',b:el.dataset.book}));
+  on('[data-home]',()=>go({name:'home',b:view.b}));
+  on('[data-go]',el=>go({name:'story',b:view.b,i:+el.dataset.go,step:0}));
+  on('[data-step]',el=>go({name:'story',b:view.b,i:view.i,step:+el.dataset.step}));
+  on('[data-parent]',el=>go({name:'parent',b:view.b,i:+el.dataset.parent}));
+  on('[data-back]',el=>go({name:'story',b:view.b,i:+el.dataset.back}));
+  on('[data-edit]',el=>{const s=B().stories[+el.dataset.edit]; s.submitted=false; save(); go({name:'story',b:view.b,i:+el.dataset.edit,step:0});});
+  on('[data-copy]',el=>copy(recordText(B(),+el.dataset.copy)));
+
+  if(view.name==='list') $('#addBook').onclick=()=>go({name:'add'});
+
+  if(view.name==='add') $('#saveBook').onclick=()=>{
+    const title=$('#nbTitle').value.trim(), start=$('#nbStart').value, end=$('#nbEnd').value, lastP=parseInt($('#nbLast').value,10);
+    if(!title){toast('책 제목을 적어 주세요');return;}
+    if(!start||!end||end<start){toast('날짜를 확인해 주세요');return;}
+    if(!(lastP>0)){toast('끝나는 쪽을 적어 주세요');return;}
+    let chapters=$('#nbCh').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(.*?)[\s.…·]*(\d+)\s*쪽?$/); return m?{t:m[1].trim()||'이야기',s:+m[2]}:null;});
+    if(chapters.some(c=>!c)){toast('차례는 "제목 쪽번호" 모양으로 적어요');return;}
+    if(!chapters.length) chapters=[{t:title,s:1}];
+    chapters.sort((a,b)=>a.s-b.s);
+    if(chapters[chapters.length-1].s>lastP){toast('끝나는 쪽이 마지막 차례보다 앞이에요');return;}
+    const b=makeBook({id:'b'+Date.now(), title, start, end, last:lastP, chapters});
+    S.books.push(b); save();
+    send({type:'책 추가', book:title, pages:b.chapters[0].s+'~'+lastP, chapter:b.chapters.map(c=>c.t+' p.'+c.s).join(' / '), memo:start+'~'+end});
+    toast('책을 추가했어요'); go({name:'home',b:b.id});
+  };
+
+  if(view.name==='home'){
+    const b=B();
+    $('#savePg').onclick=()=>{
+      const v=parseInt($('#pg').value,10);
+      if(!(v>=first(b)&&v<=last(b))){toast(`${first(b)}~${last(b)} 사이 쪽 번호를 적어요`);return;}
+      const prev=b.days[TODAY];
+      const from = prev?prev.from:Math.max(first(b)-1,b.page);
+      if(v<from && !prev){toast(`이미 ${b.page}쪽까지 기록했어요`);return;}
+      b.days[TODAY]={from, to:v};
+      b.page=Math.max(...Object.values(b.days).map(d=>d.to), first(b)-1);
+      save();
+      send({type:'읽은 쪽', book:b.title, pages:(Math.max(from,first(b)-1)+1)+'~'+v, memo:'오늘 '+Math.max(0,v-Math.max(from,first(b)-1))+'쪽'});
+      const fin=b.chapters.findIndex((st,k)=>v>=st.e && !b.stories[k].submitted && !b.stories[k].stamped);
+      toast(fin>=0?`「${b.chapters[fin].t}」 다 읽었네! 미션이 열렸어요`:'오늘 도장 ✔');
+      render();
+    };
+    $('#exportAll').onclick=e=>{e.preventDefault(); copy(`「${b.title}」\n\n`+b.chapters.map((_,i)=>recordText(b,i)).join('\n\n'));};
+    const rs=$('#resend'); if(rs) rs.onclick=e=>{e.preventDefault(); b.chapters.forEach((_,i)=>{const s=b.stories[i]; if(s.submitted||s.stamped) send(storyRow(s.stamped?'도장(다시 보냄)':'미션 제출(다시 보냄)',b,i));}); toast('구글 시트로 다시 보냈어요');};
+    const del=$('#delBook'); if(del) del.onclick=e=>{e.preventDefault();
+      const p=prompt('이 책 기록을 지우려면 부모 비밀번호를 입력하세요'); if(p===null) return;
+      if(!S.pin||p!==S.pin){toast('비밀번호가 달라요');return;}
+      S.books=S.books.filter(x=>x.id!==b.id); save(); go({name:'list'});};
+  }
+
+  if(view.name==='story'){
+    const b=B(), s=b.stories[view.i];
+    document.querySelectorAll('[data-ev]').forEach(inp=>inp.oninput=()=>{s.events[+inp.dataset.ev]=inp.value; s.picks=s.picks.filter(k=>s.events[k].trim()); save();});
+    document.querySelectorAll('[data-f]').forEach(inp=>inp.oninput=()=>{
+      const f=inp.dataset.f; s[f]=inp.value; save();
+      const c=$('#c_'+f); if(c) c.textContent=[...inp.value].length+'/'+LIM[f];
+      const p=$('#prev'); if(p) p.innerHTML=sumHTML(s);
+    });
+    on('[data-pick]',el=>{
+      const k=+el.dataset.pick, p=s.picks.indexOf(k);
+      if(p>=0) s.picks.splice(p,1); else if(s.picks.length<3) s.picks.push(k); else {toast('3개까지만! 하나를 먼저 빼요');return;}
+      save(); render();
+    });
+    const n0=$('#next0'); if(n0) n0.onclick=()=>{ if(s.events.filter(e=>e.trim()).length<3){toast('사건을 3개 이상 적어요');return;} go({name:'story',b:view.b,i:view.i,step:1}); };
+    const n1=$('#next1'); if(n1) n1.onclick=()=>go({name:'story',b:view.b,i:view.i,step:2});
+    const n2=$('#next2'); if(n2) n2.onclick=()=>{ if(!s.who.trim()||!s.what.trim()||!s.why.trim()){toast('세 칸을 모두 채워요');return;} go({name:'story',b:view.b,i:view.i,step:3}); };
+    const sb=$('#submit'); if(sb) sb.onclick=()=>{
+      if(!s.title.trim()){toast('제목을 지어 줘요');return;}
+      if(!s.q.trim()||!s.a.trim()){toast('퀴즈 문제와 정답을 적어요');return;}
+      s.submitted=true; save(); send(storyRow('미션 제출',b,view.i)); go({name:'card',b:view.b,i:view.i});
+    };
+  }
+
+  if(view.name==='parent'){
+    const b=B(), s=b.stories[view.i]; let quiz=null;
+    $('#showA').onclick=()=>$('#ans').classList.toggle('hide');
+    on('[data-quiz]',el=>{quiz=el.dataset.quiz; document.querySelectorAll('[data-quiz]').forEach(x=>x.classList.toggle('sel',x===el));});
+    $('#stampBtn').onclick=()=>{
+      if(![...document.querySelectorAll('.pc')].every(c=>c.checked)){toast('체크 항목을 모두 확인해 주세요');return;}
+      if(quiz===null){toast('퀴즈를 맞혔는지 골라 주세요');return;}
+      if(!checkPin()) return;
+      s.stamped=true; s.stampDate=TODAY; s.parentMemo=$('#memo').value.trim(); s.parentQuiz=quiz==='1';
+      save(); send(storyRow('도장',b,view.i)); toast('쾅! 도장 찍었어요 🎉'); go({name:'card',b:view.b,i:view.i});
+    };
+    $('#returnBtn').onclick=()=>{
+      if(!checkPin()) return;
+      s.submitted=false; s.parentMemo=$('#memo').value.trim(); save();
+      send(storyRow('다시 하기',b,view.i)); toast('다시 해 보자!'); go({name:'story',b:view.b,i:view.i,step:0});
+    };
+  }
+}
+
+function recordText(b,i){
+  const st=b.chapters[i], s=b.stories[i];
+  if(!s.submitted&&!s.stamped) return `[${st.t}] 아직 미션 전`;
+  return `[${st.t}] ${s.stamped?'도장 '+s.stampDate:'확인 대기'}
+요약: ${sumText(s)}
+중요한 사건: ${s.picks.map(k=>s.events[k]).join(' → ')}
+내 제목: 「${s.title}」 ${s.titleWhy?'('+s.titleWhy+')':''}
+퀴즈: ${s.q} / 정답: ${s.a}${s.parentMemo?'\n부모 한마디: '+s.parentMemo:''}`;
+}
+function copy(t){
+  const fb=()=>{const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('복사했어요');}catch(e){toast('복사 실패');} ta.remove();};
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>toast('복사했어요. 카톡에 붙여 넣을 수 있어요'),fb); else fb();
+}
+render();
+</script>
+</body></html>
