@@ -55,6 +55,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:400 
 #ans .ok{background:#2e8b57;color:#fff}#ans .no{background:#c1432e;color:#fff}
 [hidden]{display:none!important}
 @media(min-width:900px){#stage{height:62vh}}
+#study a{display:flex;align-items:center;min-height:48px;border-radius:12px;background:#dff0f3;color:var(--ink);text-decoration:none;padding:8px 14px;margin-bottom:8px;font:400 18px/1.3 Jua,sans-serif}
 </style></head><body>
 <header><h1>시간 여행 지도</h1><a href="../" id="home">게임방으로</a></header>
 <nav><button id="t-kr" aria-pressed="true">우리나라</button><button id="t-w" aria-pressed="false">세계 역사</button><button id="t-now" aria-pressed="false">지금 세계</button></nav>
@@ -65,7 +66,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:400 
 <main>
 <div id="quizbox" hidden><form id="find"><input id="q" list="names" placeholder="나라 이름 찾기 (예: 브라질)" aria-label="나라 이름"><datalist id="names"></datalist><button class="big">찾기</button></form></div>
 <div id="tap" aria-live="polite"></div>
-<div id="hist"><h2 id="ti"></h2><p class="sub" id="su"></p><div id="chips"></div><ul id="facts"></ul><p class="note" id="no"></p><p class="src" id="sr"></p></div>
+<div id="hist"><h2 id="ti"></h2><p class="sub" id="su"></p><div id="chips"></div><ul id="facts"></ul><p class="note" id="no"></p><div id="study"></div><p class="src" id="sr"></p></div>
 <div id="quiz" hidden><h2>수도 맞히기</h2><p class="sub" id="qq">지도에서 노란색으로 빛나는 나라의 수도를 맞혀요.</p><div id="ans"></div><button class="big" id="qn">문제 내기</button></div>
 <details><summary>이 지도를 만든 자료</summary><div id="about"></div></details>
 </main>
@@ -153,6 +154,7 @@ function paint(){
   if(mode==='now'&&target<0)for(const o of A)if(o.cap&&(v.s>7||o.k)&&(v.s>14||o.a>15||o.k)){const[a,b]=P(o.cap[0],o.cap[1]);if(a<0||a>W||b<0||b>H||used.some(u=>u[0]<a+4&&u[2]>a-4&&u[1]<b+4&&u[3]>b-4))continue;used.push([a-4,b-4,a+4,b+4]);dot(a,b,3,'#ffd23f');put(o.cap[2],a+6,b,13,{al:'left',f:'#ffe99a'})}
  }
 }
+const STUDY={"gojoseon": [3], "wiman": [4], "many": [4, 5], "baekje": [5, 6, 7], "goguryeo": [6], "silla": [7, 8, 9], "unified": [9], "balhae0": [10], "balhae": [10], "later3": [11], "goryeo": [11, 12], "goryeo2": [12, 13], "won": [13, 14], "gongmin": [14], "joseon": [15, 16], "sejong": [16, 17, 18, 19], "stele": [20, 21, 22, 23], "empire": [24, 25], "colony": [25, 26, 27], "liberation": [28], "now": [28, 29]},DAYT=["돌을 깨서 쓰던 사람들", "그릇을 굽고 마을을 이루다", "첫 나라 고조선", "고조선의 법과 여러 나라", "고구려·백제·신라·가야의 시작", "넓은 땅을 누빈 고구려", "한강을 두고 겨룬 백제와 신라", "금관과 향로에 담긴 솜씨", "신라가 삼국을 통일하다", "남쪽의 신라, 북쪽의 발해", "왕건이 다시 하나로 모으다", "말로 막고 힘으로 막다", "몽골에 맞서 버틴 고려", "청자와 직지, 저물어 가는 고려", "새 나라 조선, 새 도읍 한양", "세종, 백성을 위해 만들다", "조선 사람들의 하루와 신분", "임진왜란과 이순신", "남한산성의 겨울, 병자호란", "영조와 정조, 달라지는 조선", "서양 배가 나타나다", "참다못해 일어선 백성들", "항구가 열리다", "농민의 외침, 황제의 나라", "나라를 빼앗기다", "대한 독립 만세!", "끝내 되찾은 빛, 광복", "둘로 나뉜 땅, 6·25 전쟁", "우리 손으로 키운 대한민국"];// 한국사 30일 공부 페이지의 날
 const list=()=>mode==='kr'?K.snaps:YS,cur=()=>mode==='kr'?ik:iw;
 function setI(i){const n=list().length;i=Math.max(0,Math.min(n-1,i));if(mode==='kr'){const a=wide();ik=i;if(a!==wide())V.kr=null}else iw=i;sel=null;asked=null;render()}
 let asked=null;
@@ -163,8 +165,8 @@ function render(){
  if(!now){$('rng').max=list().length-1;$('rng').value=cur();
   let y,ti,su;if(mode==='kr'){const s=K.snaps[ik];y=s.y;ti=s.title;su=s.sub;
    $('chips').innerHTML=s.states.map(x=>`<span style="background:${x.c}">${esc(x.n)}</span>`).join('');$('facts').innerHTML=s.facts.map(f=>`<li>${esc(f)}</li>`).join('');
-   $('no').textContent=s.note||'';$('no').hidden=!s.note;$('sr').innerHTML='자료: '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=s.y===1||s.y===-400||s.y===-150?{1:'1세기 무렵','-400':'기원전 4세기 무렵','-150':'기원전 2세기 무렵'}[s.y]:s.id==='now'?'1953년~지금':yt(s.y)}
-  else{y=YS[iw];[ti,su]=WY[y];const s=K.snaps.find(s=>s.id===KW[y]);$('chips').innerHTML='';
+   $('study').innerHTML=(STUDY[s.id]||[]).map(d=>`<a href="../korean-history/#day=${d}">${d}일째 공부: ${esc(DAYT[d-1])}</a>`).join('');$('no').textContent=s.note||'';$('no').hidden=!s.note;$('sr').innerHTML='자료: '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=s.y===1||s.y===-400||s.y===-150?{1:'1세기 무렵','-400':'기원전 4세기 무렵','-150':'기원전 2세기 무렵'}[s.y]:s.id==='now'?'1953년~지금':yt(s.y)}
+  else{y=YS[iw];[ti,su]=WY[y];$('study').innerHTML='';const s=K.snaps.find(s=>s.id===KW[y]);$('chips').innerHTML='';
    $('facts').innerHTML=`<li>이때 우리나라: ${s.states.filter(x=>x.ours!==0).map(x=>esc(x.n)).join(', ')}</li>`;const near=Math.abs(s.y-y)>12&&!['stele','sejong','colony','now'].includes(s.id);$('no').hidden=!near;$('no').textContent=near?`우리나라 부분은 ${yt(s.y)} 무렵의 경계로 그렸어요.`:'';$('sr').innerHTML='자료: '+link('hb')+', 우리나라 부분은 '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=y===-1?'기원전 1년 무렵':yt(y)}
   $('yr').querySelector('span').textContent=ti;$('ti').textContent=ti;$('su').textContent=su;
   if(asked)$('tap').textContent=asked}
@@ -209,9 +211,15 @@ $('qn').onclick=()=>{if(!I)return;sel=null;const ok=I.map((d,i)=>[d,i]).filter((
  $('qq').textContent=`${d[2]}에 있는 ‘${d[0]}’의 수도는 어디일까요?`;$('ans').innerHTML=[...o].sort(()=>Math.random()-.5).map(x=>`<button type="button">${esc(x)}</button>`).join('');$('qn').textContent='다른 문제';
  $('tap').textContent='노란색으로 빛나는 나라를 보세요.';focus(i);draw();
  for(const b of $('ans').children)b.onclick=()=>{if($('ans').dataset.d==i)return;$('ans').dataset.d=i;total++;const g=b.textContent===d[1][0];if(g)score++;b.className=g?'ok':'no';for(const c of $('ans').children)if(c.textContent===d[1][0])c.className='ok';$('qq').textContent=`${g?'맞았어요!':'아쉬워요.'} ‘${d[0]}’의 수도는 ${d[1][0]}. (${total}문제 중 ${score}개 맞힘)`};delete $('ans').dataset.d};
+// 공부 페이지에서 오는 주소: #scene=sejong 또는 #year=1443
+const fromHash=()=>{const h=new URLSearchParams(location.hash.slice(1)),id=h.get('scene'),y=parseInt(h.get('year'),10);let i=-1;
+ if(id)i=K.snaps.findIndex(s=>s.id===id);else if(y)K.snaps.forEach((s,j)=>{if(s.y<=y)i=j});
+ if(i>=0){if(mode!=='kr')tab('kr');stop();setI(i)}
+ const d=+h.get('day');if(d>=1&&d<=29){const a=$('home');a.href=`../korean-history/#day=${d}&step=map`;a.textContent='공부로 돌아가기';a.hidden=false}};
+addEventListener('hashchange',()=>{if(K)fromHash()});
 if(!/github\.io$/.test(location.hostname))$('home').hidden=true;
 new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>80)size()}).observe($('stage'));
 document.fonts?.ready.then(()=>draw());document.fonts?.load('20px Jua','고').then(()=>draw()).catch(()=>{});
-J('data/korea.json').then(k=>{K=k;$('wait').hidden=true;ik=K.snaps.findIndex(s=>s.id==='goguryeo');iw=YS.indexOf(1279);size();render();load().catch(()=>{})}).catch(()=>{$('wait').textContent='지도를 불러오지 못했어요. 새로 고침해 주세요.'});
+J('data/korea.json').then(k=>{K=k;$('wait').hidden=true;ik=K.snaps.findIndex(s=>s.id==='goguryeo');iw=YS.indexOf(1279);size();render();fromHash();load().catch(()=>{})}).catch(()=>{$('wait').textContent='지도를 불러오지 못했어요. 새로 고침해 주세요.'});
 }
 </script></body></html>

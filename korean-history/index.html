@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한국사 30일</title>
+<meta name="claude:search" content="초등학생이 휴대폰으로 하루에 하나씩 보는 한국사 공부 페이지. 짧은 설명을 읽고, 그때의 지도를 보고, 퀴즈를 푼다. 틀린 문제는 다시 나오고, 닷새마다 모아 풀기와 마지막 총정리 30문제가 있다.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#135a70;--deep:#0b3d4e;--ink:#12303a;--pop:#ffd23f;--line:#c9dade;--soft:#e8f2f4;--era:#135a70}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.7 'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.w{max-width:640px;margin:0 auto;padding-left:16px;padding-right:16px}
+header{background:var(--deep);color:#fff}
+header .w{display:flex;align-items:center;gap:12px;min-height:56px}
+header b{font:400 22px/1.1 Jua,sans-serif;flex:1}
+header a{color:#fff;font-size:15px;text-decoration:none;padding:12px 0}
+h1,h2,h3{font-family:Jua,sans-serif;font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+main{padding-top:0;padding-bottom:64px}
+.btn{display:block;width:100%;min-height:54px;border-radius:14px;background:var(--pop);color:var(--ink);font:400 20px/1.2 Jua,sans-serif;padding:12px 16px;text-align:center;text-decoration:none}
+.btn.sub{background:var(--soft)}.btn+.btn{margin-top:10px}
+/* 첫 화면 */
+#hero{background:var(--sea);color:#fff;padding-bottom:20px}
+#hero .cvb{height:min(44vh,320px)}
+#hero h1{font-size:30px;margin:14px 0 2px}#hero p{margin:0 0 14px}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:16px 0 4px;font-size:16px}
+.era{margin-top:26px}
+.era h2{font-size:23px;color:var(--c)}.era>p{margin:0 0 6px;font-size:15px}
+.day{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;background:none;text-align:left;border-top:1px solid var(--line)}
+.day .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:400 18px/1 Jua,sans-serif;border:2px solid var(--c);color:var(--c)}
+.day.on .n{background:var(--c);color:#fff}
+.day .tt{flex:1;line-height:1.35}.day .st{flex:none;letter-spacing:1px;color:#8a6500;font-size:15px}
+.day.rv{background:var(--soft);border:0;border-radius:12px;padding:8px 12px;margin:6px 0}
+/* 공부 화면 */
+.top{background:var(--era);color:#fff;padding:18px 0 16px}
+.top h1{font-size:29px}.top p{margin:0;font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-top:12px;padding-bottom:4px}
+.steps button{min-height:44px;border-radius:12px;background:var(--soft);font:400 17px Jua,sans-serif}
+.steps [aria-current]{background:var(--era);color:#fff}
+.ask{font:400 22px/1.4 Jua,sans-serif;margin:18px 0 6px;color:var(--era)}
+.s h3{font-size:21px;margin:20px 0 2px}.s p{margin:0}
+.why{margin:24px 0;background:var(--soft);border-radius:16px;padding:14px 16px}
+.why p{margin:0}.why i{display:block;font:400 17px/1.8 Jua,sans-serif;color:var(--era)}
+details{font-size:15px;margin:18px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+details a{color:#0d5f7a;display:inline-block;padding:6px 0}
+.cvb{position:relative;height:min(58vh,480px);background:var(--sea);overflow:hidden}
+.cvb canvas{position:absolute;inset:0;width:100%;height:100%}
+.cvb em{position:absolute;left:14px;top:10px;font:400 26px/1.15 Jua,sans-serif;color:#fff;text-shadow:0 1px 5px #0b3d4e,0 0 2px #0b3d4e;pointer-events:none;max-width:60%}
+.cvb em small{display:block;font-size:16px}
+.sw{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:10px 0}
+.sw button{min-height:48px;border-radius:12px;background:var(--soft);font:400 17px/1.2 Jua,sans-serif;padding:6px}
+.sw [aria-pressed=true]{background:var(--era);color:#fff}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:16px 0 12px}.bar i{display:block;height:100%;background:var(--era)}
+.qq{font-size:24px;margin-bottom:14px}
+.op{display:block;width:100%;min-height:56px;text-align:left;border-radius:14px;background:var(--soft);padding:12px 16px;margin-bottom:10px;line-height:1.4}
+.op.ok{background:#22774a;color:#fff}.op.no{background:#b3392a;color:#fff}.op:disabled{cursor:default}
+.ex{border-radius:14px;background:#fff3c4;padding:12px 16px;margin:4px 0 12px}.ex b{font:400 20px Jua,sans-serif;display:block}
+.end{padding:22px 0 6px;text-align:center}.end .big{font:400 44px/1.2 Jua,sans-serif;color:#8a6500}
+label{display:block;font:400 20px/1.4 Jua,sans-serif;margin:18px 0 6px}
+textarea{width:100%;font:17px/1.6 'Noto Sans KR',sans-serif;color:var(--ink);background:#fff;border:2px solid #7fa5b0;border-radius:12px;padding:10px 12px;min-height:84px;margin-bottom:12px}
+.pe{display:flex;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.pe span{flex:1;text-align:left}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style></head><body>
+<header><div class="w"><b id="hd">한국사 30일</b><a href="../" id="home">게임방으로</a></div></header>
+<div id="app"></div>
+<script src="lessons.js"></script>
+<script>
+{
+const app=document.getElementById('app'),$=s=>app.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const MAP='../history-map/';
+if(!/github\.io$/.test(location.hostname))document.getElementById('home').hidden=true;
+// 기록 (이 휴대폰에만 남아요)
+const KEY='khistory1';let S={done:{},wrong:{},note:{},best:0};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const era=n=>ERAS.find(e=>n>=e.d[0]&&n<=e.d[1]),stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// 지도
+let K=null;const kr=fetch(MAP+'data/korea.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(k=>K=k);
+const D=Math.PI/180,my=l=>-Math.log(Math.tan(Math.PI/4+l*D/2))/D;
+const mk=ps=>{const p=new Path2D();for(const g of ps)for(const r of g){r.forEach(([x,y],i)=>i?p.lineTo(x,my(y)):p.moveTo(x,my(y)));p.closePath()}return p};
+const memo=new Map(),path=o=>{if(!memo.has(o))memo.set(o,mk(o));return memo.get(o)};
+const scene=id=>K.snaps.find(s=>s.id===id);
+const when=s=>({'gojoseon':'기원전 4세기 무렵','wiman':'기원전 2세기 무렵','many':'1세기 무렵','now':'1953년~지금'})[s.id]||s.y+'년';
+function draw(cv,{id,pt=[],labels=true,hit=null,near=false}){
+ const r=cv.getBoundingClientRect(),W=r.width,H=r.height,dp=Math.min(devicePixelRatio||1,2.5);if(!W||!K)return null;
+ cv.width=W*dp;cv.height=H*dp;const c=cv.getContext('2d'),sc=id?scene(id):null;
+ const wide=sc&&K.snaps.indexOf(sc)<K.snaps.findIndex(s=>s.id==='goryeo')&&!(near||pt.length>1&&id!=='gojoseon');
+ let b=wide?[118.5,32.8,135.5,47.5]:[123.6,33,131.2,43.2];
+ if(near&&pt.length){const xs=pt.map(p=>p[0]),ys=pt.map(p=>p[1]);let x0=Math.min(...xs)-1,x1=Math.max(...xs)+1,y0=Math.min(...ys)-.9,y1=Math.max(...ys)+.9;const g=Math.max(0,(4.4-(x1-x0))/2);b=[x0-g,y0-g*.6,x1+g,y1+g*.6]}
+ const X=b[0],Y=my(b[3]),w=b[2]-b[0],h=my(b[1])-Y,s=Math.min(W/w,H/h),ox=(W-w*s)/2-X*s,oy=(H-h*s)/2-Y*s;
+ c.setTransform(dp,0,0,dp,0,0);c.fillStyle='#135a70';c.fillRect(0,0,W,H);
+ c.setTransform(dp*s,0,0,dp*s,dp*ox,dp*oy);c.lineJoin='round';c.fillStyle=sc?'#dfe6dc':'#c9b77f';c.fill(path(K.land),'evenodd');
+ if(sc)for(const o of sc.states){c.fillStyle=o.c;c.fill(path(o.g),'evenodd');c.setLineDash(o.fuzzy?[5/s,4/s]:[]);c.strokeStyle='#fff';c.lineWidth=1.6/s;c.stroke(path(o.g))}
+ c.setLineDash([]);if(hit&&hit.g){c.strokeStyle='#ffd23f';c.lineWidth=5/s;c.stroke(path(hit.g))}
+ c.setTransform(dp,0,0,dp,0,0);
+ const P=(x,y)=>[x*s+ox,my(y)*s+oy],used=[];
+ const put=(t,x,y,z,f='#fff',al='center')=>{c.font=`${z}px Jua,sans-serif`;const w=c.measureText(t).width+4,l=al==='center'?x-w/2:al==='right'?x-w:x,q=[l,y-z*.6,l+w,y+z*.6];if(q[0]<2||q[2]>W-2||q[1]<2||q[3]>H-2||used.some(u=>u[0]<q[2]&&u[2]>q[0]&&u[1]<q[3]&&u[3]>q[1]))return 0;used.push(q);c.textAlign=al;c.textBaseline='middle';c.lineWidth=3.5;c.strokeStyle='#12303a';c.fillStyle=f;c.strokeText(t,x,y);c.fillText(t,x,y);return 1};
+ const spot=(t,x,y,z,f)=>put(t,x+10,y,z,f,'left')||put(t,x-10,y,z,f,'right')||put(t,x,y-19,z,f)||put(t,x,y+20,z,f)||put(t,x-6,y-20,z,f,'right')||put(t,x+6,y-20,z,f,'left')||put(t,x+6,y+20,z,f,'left')||put(t,x-6,y+20,z,f,'right')||put(t,x,y-38,z,f)||(globalThis.miss=(globalThis.miss||[]),miss.push(t),0);
+ const dot=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();c.lineWidth=2;c.strokeStyle='#12303a';c.stroke()};
+ for(const p of pt){const[x,y]=P(p[0],p[1]);used.push([x-8,y-8,x+8,y+8])}
+ if(labels){used.push([0,0,Math.min(W*.55,200),62]);
+  for(const p of pt){const[x,y]=P(p[0],p[1]);spot(p[2],x,y,17,'#ffe99a')}
+  if(sc)for(const o of sc.states){const[x,y]=P(o.lab[0],o.lab[1]),z=o.n.length>8?14:19;for(const[a,d]of[[0,0],[0,-20],[0,20],[-26,0],[26,0],[0,-40],[0,40],[-44,14],[44,14],[0,62]])if(put(o.n,x+a,y+d,z))break}
+  if(sc&&!pt.length)for(const o of sc.states)if(o.cap){const[x,y]=P(o.cap[0],o.cap[1]);dot(x,y,4,'#ffd23f');spot(o.cap[2],x,y,14,'#ffe99a')}}
+ for(const p of pt){const[x,y]=P(p[0],p[1]);dot(x,y,labels?6:10,hit===p?'#ffd23f':'#fff')}
+ if(hit&&!hit.g){const[x,y]=P(hit[0],hit[1]);dot(x,y,11,'#ffd23f');spot(hit[2],x+4,y,18,'#ffe99a')}
+ return{pick(px,py){if(pt.length){let b=null,m=40;for(const p of pt){const[x,y]=P(p[0],p[1]),d=Math.hypot(x-px,y-py);if(d<m){m=d;b=p}}return b}
+  c.setTransform(1,0,0,1,0,0);const x=(px-ox)/s,y=(py-oy)/s;return sc.states.findLast(o=>c.isPointInPath(path(o.g),x,y,'evenodd'))||null}};
+}
+let redraw=null;const paint=f=>{redraw=f;kr.then(()=>{if(redraw===f)f()}).catch(()=>{app.querySelectorAll('.cvb').forEach(b=>b.innerHTML='<em>지도를 불러오지 못했어요. 새로 고침해 주세요.</em>')})};
+let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;redraw&&K&&redraw()}});document.fonts?.load('20px Jua','고').then(()=>redraw&&K&&redraw()).catch(()=>{});
+const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
+const page=(title,html,c)=>{redraw=null;document.getElementById('hd').textContent=title;document.documentElement.style.setProperty('--era',c||'#135a70');app.innerHTML=html;scrollTo(0,0)};
+// 첫 화면
+function home(){
+ const n=DAYS.findIndex((_,i)=>!S.done[i+1])+1,all=Object.keys(S.done).length,wr=Object.keys(S.wrong).length,d=DAYS[n-1];
+ const row=(i)=>`<button class="day${S.done[i]?' on':''}" data-go="day=${i}"><span class="n">${i}</span><span class="tt">${esc(DAYS[i-1].t)}</span><span class="st" aria-label="${S.done[i]?`별 ${S.done[i]}개`:'아직'}">${S.done[i]?stars(S.done[i]):''}</span></button>`+(i%5===0?`<button class="day rv" data-go="mix=${i}"><span class="tt"><b>${i-4}~${i}일 모아 풀기</b><br>섞어서 8문제</span></button>`:'');
+ page('한국사 30일',`<section id="hero"><div class="cvb"><canvas aria-hidden="true"></canvas></div><div class="w">${n?`<h1>${n}일째: ${esc(d.t)}</h1><p>${esc(d.q)}</p><button class="btn" data-go="day=${n}">${all?'이어서 공부하기':'공부 시작하기'}</button>`:`<h1>29일 공부를 모두 마쳤어요</h1><p>이제 총정리 30문제에 도전해요.</p><button class="btn" data-go="test">총정리 풀기</button>`}</div></section>
+ <main class="w"><div class="sum"><span>마친 날 <b>${all}일</b> / 29일</span>${S.best?`<span>총정리 최고 <b>${S.best}점</b></span>`:''}</div>
+ ${wr?`<button class="btn sub" data-go="again">틀린 문제 다시 풀기 (${wr}개)</button>`:''}
+ ${ERAS.map(e=>`<section class="era" style="--c:${e.c}"><h2>${e.n}</h2><p>${e.w}</p>${Array.from({length:e.d[1]-e.d[0]+1},(_,k)=>row(e.d[0]+k)).join('')}</section>`).join('')}
+ <section class="era" style="--c:#135a70"><h2>30일째, 총정리</h2><p>처음부터 끝까지 30문제</p><button class="btn sub" data-go="test">총정리 풀기</button></section>
+ <details><summary>이 페이지를 만든 자료</summary>설명과 문제는 새로 썼어요. 주요 사실은 한국민족문화대백과사전에서 확인했고, 날마다 읽기 화면 아래에 자료를 적어 두었어요. 지도는 <a href="${MAP}">시간 여행 지도</a>와 같은 것이에요. 공부 기록은 이 휴대폰에만 남아요.</details></main>`);
+ paint(()=>draw($('#hero canvas'),{id:n?d.m.at(-1):'now',pt:n&&!d.m.length?d.pt:[]}));
+}
+// 하루 공부
+const head=(n,st)=>{const d=DAYS[n-1];return`<div class="top"><div class="w"><p>${n}일째 · ${esc(d.y)}</p><h1>${esc(d.t)}</h1></div></div><div class="w steps">${[['read','읽기'],['map','지도'],['quiz','퀴즈']].map(([k,t])=>`<button data-go="day=${n}&step=${k}"${k===st?' aria-current="step"':''}>${t}</button>`).join('')}</div>`};
+function read(n){const d=DAYS[n-1];
+ page('한국사 30일',head(n,'read')+`<main class="w"><p class="ask">${esc(d.q)}</p>${d.s.map(([h,p])=>`<section class="s"><h3>${esc(h)}</h3><p>${esc(p)}</p></section>`).join('')}
+ <div class="why"><p><i>왜?</i>${esc(d.why[0])}</p><p><i>그래서</i>${esc(d.why[1])}</p></div>
+ <button class="btn" data-go="day=${n}&step=map">지도에서 보기</button>
+ <details><summary>확인한 자료</summary>${d.src.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">한국민족문화대백과사전 ‘${esc(t)}’</a>`).join('<br>')}</details></main>`,era(n).c)}
+function map(n){const d=DAYS[n-1];let i=d.m.length-1;
+ page('한국사 30일',head(n,'map')+`<div class="w" style="padding-top:8px"><div class="cvb" style="border-radius:16px"><canvas role="img" aria-label="${esc(d.t)} 지도"></canvas><em></em></div>
+ ${d.m.length>1?`<div class="sw">${d.m.map((_,k)=>`<button data-k="${k}"></button>`).join('')}</div>`:''}<p id="mn"></p></div>
+ <main class="w"><button class="btn" data-go="day=${n}&step=quiz">퀴즈 풀기</button><a class="btn sub" id="big">시간 여행 지도에서 크게 보기</a></main>`,era(n).c);
+ $('#mn').textContent=d.note||'점과 나라 이름을 찾아보세요.';
+ const f=()=>{const s=d.m[i]&&scene(d.m[i]);draw($('canvas'),{id:d.m[i],pt:d.pt||[]});$('.cvb em').innerHTML=s?`${when(s)}<small>${esc(s.title)}</small>`:'';
+  app.querySelectorAll('.sw button').forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);b.textContent=when(scene(d.m[k]))});$('#big').href=MAP+`#scene=${d.m[i]||'gojoseon'}&day=${n}`};
+ app.querySelectorAll('.sw button').forEach((b,k)=>b.onclick=()=>{i=k;K&&f()});$('#big').href=MAP;if(!d.m.length)$('#big').hidden=true;paint(f)}
+// 문제 풀기: id는 '날-번호', 지도 찾기는 '날-f'
+function run({title,ids,color,again=true,review=false,done}){
+ const total=ids.length;let q=ids.map(id=>[id,true]),pass=0;const first={};
+ const next=()=>{if(!q.length)return done(first);const[id,fresh]=q.shift(),[dn,k]=id.split('-'),d=DAYS[dn-1],c=color||era(+dn).c;document.documentElement.style.setProperty('--era',c);
+  const box=$('#qz');box.innerHTML=`<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pass}" aria-label="맞힌 문제"><i style="width:${pass/total*100}%"></i></div>${fresh?'':'<p style="margin:0">아까 틀린 문제예요.</p>'}<h2 class="qq"></h2><div id="bd"></div><div id="fb" aria-live="polite"></div>`;scrollTo(0,0);
+  const end=(ok,ex)=>{if(fresh){first[id]=ok;if(!ok)S.wrong[id]=2;else if(review){S.wrong[id]=(S.wrong[id]||1)-1;if(S.wrong[id]<1)delete S.wrong[id]}save()}
+   if(ok||!again)pass++;else q.push([id,false]);
+   $('#fb').innerHTML=`<div class="ex"><b>${ok?'맞았어요!':'아쉬워요.'}</b>${esc(ex)}${!ok&&again?' 조금 뒤에 다시 나와요.':''}</div><button class="btn">${q.length?'다음 문제':'결과 보기'}</button>`;const b=$('#fb .btn');b.onclick=next;b.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  if(k==='f'){const f=d.find,pt=f.pt!=null?d.pt:[],o={id:f.s||d.m.at(-1),pt,near:!!pt.length,labels:false};
+   $('.qq').textContent=f.q;$('#bd').innerHTML=`<p style="margin:0 0 8px">${pt.length?'지도의 흰 점을 눌러요.':'지도의 색칠된 땅을 눌러요.'}</p><div class="cvb" style="border-radius:16px;margin-bottom:12px;height:min(48vh,400px)"><canvas aria-label="지도에서 찾기"></canvas></div>`;
+   let m,ans=null;const cv=$('#bd canvas'),right=()=>pt.length?pt[f.pt]:scene(o.id).states.find(s=>s.n===f.name);
+   paint(()=>m=draw(cv,{...o,hit:ans}));cv.onclick=e=>{if(!m||ans)return;const r=cv.getBoundingClientRect(),h=m.pick(e.clientX-r.left,e.clientY-r.top);if(!h)return;ans=right();redraw();
+    const nm=pt.length?ans[2]:ans.n;end(h===ans,h===ans?`${nm}, 잘 찾았어요.`:`누른 곳은 ‘${pt.length?h[2]:h.n}’예요. ‘${nm}’ 자리는 노란색으로 표시했어요.`)}}
+  else{redraw=null;const z=d.z[k],op=mix(z.slice(1,5));$('.qq').textContent=z[0];$('#bd').innerHTML=op.map(t=>`<button class="op">${esc(t)}</button>`).join('');
+   app.querySelectorAll('.op').forEach((b,j)=>b.onclick=()=>{const ok=op[j]===z[1];app.querySelectorAll('.op').forEach((x,t)=>{x.disabled=true;if(op[t]===z[1])x.classList.add('ok')});if(!ok)b.classList.add('no');end(ok,(ok?'':`답은 ‘${z[1]}’. `)+z[5])})}};
+ page(title,`<main class="w" id="qz"></main>`,color);next()}
+const dayIds=n=>['0','1','2','3','f'].map(k=>n+'-'+k);
+function quiz(n){run({title:`${n}일째 퀴즈`,ids:mix(dayIds(n)),color:era(n).c,done:r=>{
+  const ok=Object.values(r).filter(Boolean).length,s=ok===5?3:ok>=3?2:1;S.done[n]=Math.max(S.done[n]||0,s);save();
+  $('#qz').innerHTML=`<div class="end"><div class="big" aria-label="별 ${s}개">${stars(s)}</div><h2>5문제 가운데 ${ok}개를 한 번에 맞혔어요</h2></div><label for="nt">오늘 배운 것을 한 문장으로 써 보세요</label><textarea id="nt" maxlength="80" placeholder="누가, 무엇을, 왜 했는지 짧게 써요"></textarea>
+  ${n%5===0?`<button class="btn" data-go="mix=${n}">${n-4}~${n}일 모아 풀기</button><button class="btn sub" data-go="day=${n+1}">${n+1}일째로 가기</button>`:n<29?`<button class="btn" data-go="day=${n+1}">${n+1}일째로 가기</button>`:'<button class="btn" data-go="test">총정리 풀기</button>'}<button class="btn sub" data-go="">처음 화면으로</button>`;scrollTo(0,0);
+  const t=$('#nt');t.value=S.note[n]||'';t.oninput=()=>{S.note[n]=t.value;save()}}})}
+const fin=(h,p,extra='')=>{$('#qz').innerHTML=`<div class="end"><div class="big">${h}</div><p>${p}</p></div>${extra}<button class="btn" data-go="">처음 화면으로</button>`;scrollTo(0,0)};
+const count=r=>Object.values(r).filter(Boolean).length;
+function mixed(n){const ds=[n-4,n-3,n-2,n-1,n],one=ds.map(d=>mix(dayIds(d))),ids=mix([...one.map(a=>a[0]),...mix(one.flatMap(a=>a.slice(1))).slice(0,3)]);
+ run({title:`${n-4}~${n}일 모아 풀기`,ids,done:r=>fin(`8개 중 ${count(r)}개`,count(r)===8?'한 번에 모두 맞혔어요!':'틀린 문제는 처음 화면에서 다시 풀 수 있어요.')})}
+function again(){const ids=mix(Object.keys(S.wrong)).slice(0,10);if(!ids.length)return go('');
+ run({title:'틀린 문제 다시',ids,review:true,done:()=>{const l=Object.keys(S.wrong).length;fin(l?`남은 문제 ${l}개`:'모두 풀었어요!',l?'같은 문제를 여러 번 맞혀야 목록에서 사라져요.':'틀린 문제를 모두 익혔어요.')}})}
+function test(){const x=1+(Math.random()*29|0),ids=DAYS.flatMap((_,i)=>{const a=mix(dayIds(i+1));return a.slice(0,i+1===x?2:1)});
+ run({title:'총정리 30문제',ids,again:false,done:r=>{const c=count(r);S.best=Math.max(S.best,c);save();
+  fin(`30점 중 ${c}점`,c>=27?'한국사의 큰 흐름을 아주 잘 알고 있어요!':c>=20?'큰 흐름을 잘 잡았어요. 틀린 시대를 한 번 더 봐요.':'틀린 시대를 다시 읽고 또 도전해요.',ERAS.map(e=>{const a=Object.entries(r).filter(([k])=>{const d=+k.split('-')[0];return d>=e.d[0]&&d<=e.d[1]});return`<div class="pe"><span>${e.n}</span><b>${a.filter(v=>v[1]).length} / ${a.length}</b></div>`}).join('')+'<p></p>')}})}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+function route(){const h=new URLSearchParams(location.hash.slice(1)),n=+h.get('day'),m=+h.get('mix');
+ if(n>=1&&n<=29&&n%1===0)return({map,quiz})[h.get('step')]?.(n)??(['map','quiz'].includes(h.get('step'))||read(n));
+ if(m&&m%5===0&&m<=25)return mixed(m);if(h.has('again'))return again();if(h.has('test'))return test();home()}
+addEventListener('hashchange',route);route();
+}
+</script></body></html>
