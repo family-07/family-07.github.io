@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시간 여행 지도</title>
+<meta name="claude:search" content="연도를 움직이면 나라 이름과 영토가 바뀌는 역사 지도. 고조선부터 지금까지의 우리나라 지도, 기원전 500년부터의 세계 지도, 지금 세계의 나라와 수도 지도와 수도 퀴즈가 있다. 푸른 바다 위에 나라를 색으로 칠한 휴대폰용 어린이 역사 지도책.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sea:#135a70;--deep:#0b3d4e;--ink:#12303a;--pop:#ffd23f;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--deep)}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.6 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;color:#fff;max-width:1240px;margin:auto}
+h1{font:400 24px/1.1 Jua,sans-serif;margin:0;flex:1}
+header a{color:#fff;font-size:14px;text-decoration:none;padding:10px 0}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 16px 10px;max-width:1240px;margin:auto}
+nav button{min-height:44px;border-radius:12px;background:#ffffff1f;color:#fff;font:400 17px Jua,sans-serif}
+nav button[aria-pressed=true]{background:var(--pop);color:var(--ink)}
+#stage{position:relative;height:min(56vh,620px);background:var(--sea);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#yr{position:absolute;left:16px;top:10px;color:#fff;pointer-events:none;text-shadow:0 2px 6px #0b3d4e,0 0 3px #0b3d4e}
+#yr b{display:block;font:400 clamp(32px,9vw,52px)/1 Jua,sans-serif}
+#yr span{font:400 17px/1.3 Jua,sans-serif}
+#zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:8px}
+#zoom button{width:44px;height:44px;border-radius:12px;background:#fff;font:400 22px/1 Jua,sans-serif;box-shadow:0 2px 6px #0004}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:400 20px Jua,sans-serif;pointer-events:none}
+#time{background:var(--deep);color:#fff;padding:12px 16px}
+#time>div{max-width:900px;margin:auto}
+.row{display:flex;gap:8px;align-items:center}
+.row button{min-width:48px;height:48px;border-radius:12px;background:#ffffff1f;color:#fff;font:400 17px Jua,sans-serif}
+#play{background:var(--pop);color:var(--ink);padding:0 14px;white-space:nowrap}
+input[type=range]{flex:1;height:44px;accent-color:var(--pop);margin:0}
+#go{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:15px}
+#go select,#go input{height:44px;border:0;border-radius:12px;background:#fff;color:var(--ink);padding:0 10px;font-size:16px}
+#go input{width:96px}#go button{height:44px;border-radius:12px;padding:0 14px;background:#ffffff1f;color:#fff}
+main{background:var(--paper);padding:20px 16px 32px}
+main>*{max-width:900px;margin-inline:auto}
+h2{font:400 26px/1.2 Jua,sans-serif;margin:0 0 4px}
+.sub{margin:0 0 12px;font-size:17px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#chips span{padding:4px 12px;border-radius:99px;color:#fff;font:400 16px/1.5 Jua,sans-serif}
+#facts{margin:0 0 12px;padding-left:20px}#facts li{margin:6px 0}
+.note{background:#fff3c4;border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+#tap{background:#dff0f3;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:17px}
+#tap b{font:400 21px Jua,sans-serif}
+.src{font-size:14px}.src a{color:#0d5f7a}
+details{font-size:14px;border-top:1px solid #c9dade;padding-top:10px;margin-top:18px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font:400 17px Jua,sans-serif}
+#find{display:flex;gap:8px;margin-bottom:12px}#find input{flex:1;height:48px;border:2px solid #9fbfc8;border-radius:12px;padding:0 12px;background:#fff}
+.big{min-height:48px;border-radius:12px;padding:0 18px;background:var(--sea);color:#fff;font:400 18px Jua,sans-serif}
+#ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#ans button{min-height:52px;border-radius:12px;background:#e8f2f4;font:400 18px/1.2 Jua,sans-serif;padding:6px}
+#ans .ok{background:#2e8b57;color:#fff}#ans .no{background:#c1432e;color:#fff}
+[hidden]{display:none!important}
+@media(min-width:900px){#stage{height:62vh}}
+</style></head><body>
+<header><h1>시간 여행 지도</h1><a href="../" id="home">게임방으로</a></header>
+<nav><button id="t-kr" aria-pressed="true">우리나라</button><button id="t-w" aria-pressed="false">세계 역사</button><button id="t-now" aria-pressed="false">지금 세계</button></nav>
+<div id="stage"><canvas id="cv" aria-label="역사 지도"></canvas><div id="yr"><b></b><span></span></div>
+<div id="zoom"><button id="zi" aria-label="크게">+</button><button id="zo" aria-label="작게">−</button><button id="zr" aria-label="처음 크기로">⟲</button></div><div id="wait">지도를 펼치는 중…</div></div>
+<section id="time"><div><div class="row"><button id="prev" aria-label="이전 시기">◀</button><input id="rng" type="range" min="0" max="1" value="0" aria-label="시기 고르기"><button id="next" aria-label="다음 시기">▶</button><button id="play">자동 재생</button></div>
+<form id="go"><select id="era" aria-label="기원전 또는 기원후"><option value="1">서기</option><option value="-1">기원전</option></select><input id="yin" type="number" inputmode="numeric" min="1" max="2400" placeholder="1443" aria-label="연도"><button>이 해로 가기</button></form></div></section>
+<main>
+<div id="quizbox" hidden><form id="find"><input id="q" list="names" placeholder="나라 이름 찾기 (예: 브라질)" aria-label="나라 이름"><datalist id="names"></datalist><button class="big">찾기</button></form></div>
+<div id="tap" aria-live="polite"></div>
+<div id="hist"><h2 id="ti"></h2><p class="sub" id="su"></p><div id="chips"></div><ul id="facts"></ul><p class="note" id="no"></p><p class="src" id="sr"></p></div>
+<div id="quiz" hidden><h2>수도 맞히기</h2><p class="sub" id="qq">지도에서 노란색으로 빛나는 나라의 수도를 맞혀요.</p><div id="ans"></div><button class="big" id="qn">문제 내기</button></div>
+<details><summary>이 지도를 만든 자료</summary><div id="about"></div></details>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const SRC={
+tx2:['국사편찬위원회 펴냄, 고등학교 국사(7차 교육과정) Ⅱ단원','https://ko.wikisource.org/wiki/고등학교_국사_(7차_교육과정)/Ⅱ._선사_시대의_문화와_국가의_형성'],
+tx3:['국사편찬위원회 펴냄, 고등학교 국사(7차 교육과정) Ⅲ단원','https://ko.wikisource.org/wiki/고등학교_국사_(7차_교육과정)/Ⅲ._통치_구조와_정치_활동'],
+gj:['한국민족문화대백과사전 고조선','https://encykorea.aks.ac.kr/Article/E0003937'],
+gc:['한국민족문화대백과사전 근초고왕','https://encykorea.aks.ac.kr/Article/E0007465'],
+js:['한국민족문화대백과사전 장수왕','https://encykorea.aks.ac.kr/Article/E0048605'],
+jh:['한국민족문화대백과사전 진흥왕','https://encykorea.aks.ac.kr/Article/E0055013'],
+bh:['한국민족문화대백과사전 발해','https://encykorea.aks.ac.kr/Article/E0021626'],
+wl:['한국민족문화대백과사전 천리장성','https://encykorea.aks.ac.kr/Article/E0055848'],
+ss:['한국민족문화대백과사전 쌍성총관부','https://encykorea.aks.ac.kr/Article/E0034141'],
+ne:['Natural Earth 국경 자료','https://www.naturalearthdata.com/'],
+hb:['Historical Basemaps (A. Ourednik)','https://github.com/aourednik/historical-basemaps']};
+const link=k=>`<a href="${encodeURI(SRC[k][1])}" target="_blank" rel="noopener">${esc(SRC[k][0])}</a>`;
+$('about').innerHTML=`<p><b>우리나라 지도.</b> 국경이 지나는 곳은 아래 책과 사전의 글을 보고, 지금의 해안선과 강 위에 새로 그렸어요. 교과서 지도 그림을 그대로 베낀 것이 아니어서 옛날 경계는 실제와 조금 다를 수 있어요. 점선은 경계가 확실하지 않다는 뜻이에요.</p><p>${['tx2','tx3','gj','gc','js','jh','bh','wl','ss'].map(link).join('<br>')}</p>
+<p><b>세계 역사 지도.</b> ${link('hb')} 자료를 썼어요(GPL-3.0). 만든 사람이 아직 고치는 중이라고 밝힌 자료라서, 나라가 있던 시기와 맞지 않는 이름은 고치거나 뺐어요. 우리나라 부분은 이 자료에 틀린 곳이 많아 위의 우리나라 지도로 바꾸어 그렸어요. 회색 땅은 작은 나라나 부족이 살던 곳, 또는 이름을 확인하지 못한 곳이에요.</p>
+<p><b>지금 세계 지도.</b> ${link('ne')}의 한국 기준 국경을 썼어요. 다툼이 있는 국경은 나라마다 다르게 그려요. 수도 가운데 최근에 바뀐 곳은 고쳤어요.</p>`;
+const WY={'-500':['페르시아와 그리스','페르시아 제국이 서아시아를 차지하고, 그리스에는 도시 국가들이 있었어요.'],'-323':['알렉산드로스의 제국','마케도니아의 알렉산드로스 대왕이 그리스에서 인도 근처까지 정복했어요.'],'-200':['한나라와 로마의 성장','중국에는 한나라, 지중해에는 로마와 카르타고가 있었어요.'],'-1':['로마 제국과 한나라','서쪽에는 로마 제국, 동쪽에는 한나라가 큰 나라였어요.'],400:['둘로 나뉜 로마','로마 제국이 395년에 동과 서로 나뉘었어요.'],500:['서로마가 사라진 뒤','서로마 제국은 476년에 멸망하고 게르만족의 나라들이 생겼어요.'],600:['수나라와 돌궐','수나라가 중국을 다시 통일하고, 북쪽 초원에는 돌궐이 있었어요.'],700:['당나라와 이슬람 제국','이슬람의 우마이야 왕조가 빠르게 넓어졌어요.'],800:['당나라, 아바스, 프랑크','카롤루스 대제가 800년에 서로마 황제의 관을 받았어요.'],900:['저무는 당나라','당나라는 907년에 멸망했어요.'],1000:['송나라와 요나라','중국에는 송나라, 그 북쪽에는 거란의 요나라가 있었어요.'],1100:['십자군과 셀주크','서아시아에는 셀주크 튀르크가 있었고, 1096년에 십자군 전쟁이 시작되었어요.'],1279:['몽골 제국의 시대','몽골이 세운 원나라와 여러 칸국이 아시아와 동유럽을 차지했어요.'],1500:['대항해 시대','1492년에 콜럼버스가 아메리카에 닿은 뒤 유럽 나라들이 바다로 나갔어요.'],1600:['명나라와 무굴, 오스만','아메리카에는 에스파냐와 포르투갈의 식민지가 생겼어요.'],1700:['청나라와 러시아','청나라가 중국을 다스리고 러시아가 시베리아로 넓어졌어요.'],1783:['미국의 독립','1783년 파리 조약으로 미국의 독립이 인정되었어요.'],1815:['나폴레옹 전쟁이 끝난 뒤','빈 회의에서 유럽의 국경을 다시 정했어요.'],1880:['제국주의 시대','유럽 나라들이 아시아와 아프리카에 식민지를 늘렸어요.'],1914:['제1차 세계 대전이 시작된 해','아프리카 대부분이 유럽 나라들의 식민지였어요.'],1920:['제1차 세계 대전 뒤','오스트리아·헝가리 제국이 나뉘고 새 나라들이 생겼어요.'],1938:['제2차 세계 대전 직전','1939년에 제2차 세계 대전이 시작되었어요.'],1945:['제2차 세계 대전이 끝난 해','독일과 일본이 항복하고, 우리나라는 광복을 맞았어요.'],1960:['아프리카의 해','1960년에 아프리카에서 열일곱 나라가 독립했어요.'],1994:['소련이 사라진 뒤','1991년에 소련이 나뉘어 여러 나라가 되었어요.']};
+const KW={'-500':'gojoseon','-323':'gojoseon','-200':'wiman','-1':'many',400:'baekje',500:'goguryeo',600:'silla',700:'balhae0',800:'balhae',900:'later3',1000:'goryeo2',1100:'goryeo2',1279:'won',1500:'sejong',1600:'sejong',1700:'sejong',1783:'stele',1815:'stele',1880:'stele',1914:'colony',1920:'colony',1938:'colony',1945:'liberation',1960:'now',1994:'now'};
+const YS=Object.keys(WY).map(Number).sort((a,b)=>a-b);
+const PAL=['#c9704a','#d9a441','#7fa650','#4f9d8f','#8b77b8','#c56b8a','#a58a5e','#5f8fc0','#b9b04c','#9c6b52','#63a583','#d28a6b'];
+const FIX={'중국':'#c9704a','한(漢)나라':'#c9704a','당나라':'#d9a441','당나라(무주 시기)':'#d9a441','아바스 왕조(이슬람)':'#8b77b8','독일 제국':'#5f8fc0','독일':'#5f8fc0'};
+const hue=n=>{if(FIX[n])return FIX[n];let h=7;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]};
+const yt=y=>y<0?`기원전 ${-y}년`:`${y}년`;
+const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c%28?a:b)};
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,dpr=1;
+let mode='kr',ik=0,iw=0,K,T,M,I,sel=null,target=-1,timer=0,V={kr:null,w:null,now:null};
+const D=Math.PI/180,my=(l)=>mode==='kr'?-Math.log(Math.tan(Math.PI/4+l*D/2))/D:-1.25*Math.log(Math.tan(Math.PI/4+.4*l*D))/D;
+const layers={};// 미리 만든 Path2D
+const path=(polys)=>{const p=new Path2D();for(const g of polys)for(const r of g){r.forEach(([x,y],i)=>i?p.lineTo(x,my(y)):p.moveTo(x,my(y)));p.closePath()}return p};
+const topo=t=>{const {scale:[a,b],translate:[c,d]}=t.transform,A=t.arcs.map(r=>{let x=0,y=0;return r.map(p=>[(x+=p[0])*a+c,(y+=p[1])*b+d])});
+ const ring=r=>{const o=[];r.forEach(i=>{const s=i<0?A[~i].slice().reverse():A[i];for(let j=o.length?1:0;j<s.length;j++)o.push(s[j])});return o};
+ return k=>t.objects[k].geometries.filter(g=>g.type).map(g=>({p:g.properties,c:g.type==='Polygon'?[g.arcs.map(ring)]:g.arcs.map(q=>q.map(ring))}))};
+const shift=polys=>polys;// 우리나라는 이동 없이 동경 그대로
+function layer(){
+ const key=mode+(mode==='kr'?ik:mode==='w'?iw:'');if(layers[key])return layers[key];
+ let L=[],base=[];
+ if(mode==='kr'){const s=K.snaps[ik];layers.krland??=path(K.land);base=[layers.krland];
+  L=s.states.map(x=>({n:x.n,p:path(x.g),c:x.c,x:x.lab[0],y:x.lab[1],a:99,cap:x.cap,fz:x.fuzzy,k:1,ours:x.ours!==0}))}
+ else{const mk='mod'+(mode==='kr');layers[mk]??=M('m').map(f=>({i:f.p.i,p:path(f.c)}));const mod=layers[mk];
+  if(mode==='now')L=mod.map(o=>{const d=I[o.i];return{n:d[0],p:o.p,c:hue(d[0]+'·'),x:d[3],y:d[4],a:d[5],i:o.i,cap:d[1]&&[d[1][1],d[1][2],d[1][0]],k:d[6]==='KOR',t:d[7]}});
+  else{base=mod.map(o=>o.p);const y=YS[iw];
+   L=T('y'+y).map(f=>{const u=f.p.n[0]==='~';return{n:u?f.p.n.slice(1):f.p.n,u,p:path(f.c),c:u?'#c8cfc6':hue(f.p.n),x:f.p.x,y:f.p.y,a:f.p.a}});
+   const s=K.snaps.find(s=>s.id===KW[y]);for(const x of s.states)L.push({n:x.n,p:path(x.g),c:x.c,x:x.lab[0],y:x.lab[1],a:60,k:1,ko:1,ours:x.ours!==0})}}
+ return layers[key]={L,base};
+}
+const wide=()=>ik<K.snaps.findIndex(s=>s.id==='goryeo');
+function fit(){const wd=mode==='kr'&&wide();const b=mode==='kr'?(wd?[117.5,32.6,138,48.8]:[122.9,32.9,132.6,43.4]):[-30,-52,330,80];const x0=b[0],x1=b[2],y0=my(b[3]),y1=my(b[1]);
+ let s=mode==='kr'?Math.min(W/(x1-x0),H/(y1-y0)):Math.max(W/(x1-x0),H/(y1-y0));const mx=mode==='kr'?(wd?127.6:127.8):128,m=mode==='kr'?my(wd?40.6:38.5):my(24);
+ if(wd)s*=1.12;V[mode]={s,x:W/2-mx*s,y:H/2-m*s,min:Math.min(W/(x1-x0),H/(y1-y0))*.9};}
+function size(){dpr=Math.min(devicePixelRatio||1,2.5);const r=$('stage').getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;V={kr:null,w:null,now:null};draw()}
+let raf=0;const draw=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)};
+function paint(){
+ if(!K||!W||(mode!=='kr'&&!M))return;if(!V[mode])fit();const v=V[mode],{L,base}=layer(),lw=1/v.s;
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#135a70';cx.fillRect(0,0,W,H);
+ cx.setTransform(dpr*v.s,0,0,dpr*v.s,dpr*v.x,dpr*v.y);
+ cx.strokeStyle='#ffffff18';cx.lineWidth=lw;cx.beginPath();const st=mode==='kr'?5:30;for(let x=mode==='kr'?100:-30;x<=(mode==='kr'?150:330);x+=st){cx.moveTo(x,my(80));cx.lineTo(x,my(-55))}for(let y=mode==='kr'?25:-30;y<=(mode==='kr'?55:60);y+=st){cx.moveTo(-30,my(y));cx.lineTo(330,my(y))}cx.stroke();
+ cx.lineJoin='round';cx.fillStyle=mode==='kr'?'#dfe6dc':'#c8cfc6';for(const p of base)cx.fill(p,'evenodd');
+ for(const o of L){cx.fillStyle=o.i===target&&target>=0?'#ffd23f':o.c;cx.fill(o.p,'evenodd');cx.setLineDash(o.fz?[5*lw,4*lw]:[]);cx.strokeStyle=o.ko||mode==='kr'?'#fff':'#ffffffb0';cx.lineWidth=lw*(o.k&&mode!=='kr'?1.8:mode==='kr'?1.6:.7);cx.stroke(o.p)}
+ cx.setLineDash([]);if(sel){cx.strokeStyle='#ffd23f';cx.lineWidth=lw*3.2;cx.stroke(sel.p)}
+ if(target>=0){const o=L.find(o=>o.i===target);cx.strokeStyle='#12303a';cx.lineWidth=lw*2.5;cx.stroke(o.p)}
+ // 글자
+ cx.setTransform(dpr,0,0,dpr,0,0);const used=[];const P=(x,y)=>[x*v.s+v.x,my(y)*v.s+v.y];
+ const put=(t,x,y,z,o={})=>{cx.font=`${z}px Jua,sans-serif`;const w=cx.measureText(t).width+4,al=o.al||'center',bx=al==='center'?x-w/2:x,b=[bx,y-z*.6,bx+w,y+z*.6];
+  if(!o.force&&(used.some(u=>u[0]<b[2]&&u[2]>b[0]&&u[1]<b[3]&&u[3]>b[1])||b[2]<0||b[0]>W||b[3]<0||b[1]>H))return 0;used.push(b);cx.textAlign=al;cx.textBaseline='middle';cx.lineWidth=o.lw||3.5;cx.strokeStyle=o.st||'#12303a';cx.fillStyle=o.f||'#fff';cx.strokeText(t,x,y);cx.fillText(t,x,y);return 1};
+ used.push([0,0,Math.min(W*.6,230),66]);
+ const dot=(x,y,r,f)=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=f;cx.fill();cx.lineWidth=1.5;cx.strokeStyle='#12303a';cx.stroke()};
+ if(mode==='kr'){const s=K.snaps[ik],z=Math.max(15,Math.min(24,v.s*.85));
+  for(const o of L)if(o.cap){const[a,b]=P(o.cap[0],o.cap[1]);used.push([a-5,b-5,a+5,b+5])}
+  for(const o of L){const[x,y]=P(o.x,o.y),q=o.n.length>9?z*.72:o.n.length>5?z*.78:z;for(const[c,d]of[[0,0],[0,-18],[0,18],[-24,0],[24,0],[-30,16],[30,16],[0,-34],[0,34],[-46,8],[46,30]])if(put(o.n,x+c,y+d,c||d?q*.9:q))break}
+  for(const o of L)if(o.cap){const[a,b]=P(o.cap[0],o.cap[1]);dot(a,b,4,'#ffd23f');put(o.cap[2],a+7,b,14,{al:'left',f:'#ffe99a'})||put(o.cap[2],a,b+14,14,{f:'#ffe99a'})}
+  if(s.pt){const[a,b]=P(s.pt[0],s.pt[1]);dot(a,b,5,'#fff');put(s.pt[2],a,b-15,15)||put(s.pt[2],a-10,b+16,14)}
+  put('동해',...P(131.6,39.3),17,{f:'#bfe3ee',st:'#135a70'});put('황해',...P(123.4,36.2),17,{f:'#bfe3ee',st:'#135a70'});
+  if(s.y>=512){const[a,b]=P(130.87,37.5),[c,d]=P(131.867,37.242);const col=L.find(o=>o.n==='신라'||o.n==='고려'||o.n==='조선'||o.n==='대한 제국'||o.n==='대한민국'||/남쪽|일제/.test(o.n));for(const[e,f]of[[a,b],[c,d]]){dot(e,f,3.5,col?col.c:'#fff');cx.strokeStyle='#fff';cx.stroke()}put('울릉도',a-3,b-12,13);put('독도',c+4,d+12,13)}
+ }else{
+  const z=n=>Math.max(13,Math.min(19,11+Math.sqrt(n)*.28*Math.sqrt(v.s/2)));
+  const A=L.filter(o=>!o.u&&!(mode==='now'&&!o.cap&&o.a<20)).sort((a,b)=>(b.k?1:0)-(a.k?1:0)||b.a-a.a);
+  for(const o of A){const need=o.a*v.s*v.s;if(!o.k&&need<260)continue;const[x,y]=P(o.x,o.y);if(o.k&&mode==='w'&&v.s<9){continue}put(o.n.replace(/\(.*\)/,'').trim()||o.n,x,y,z(o.a))}
+  if(mode==='w'&&v.s<9){const[x,y]=P(127.5,38);dot(x,y,4,'#ffd23f');put('우리나라',x,y-14,15,{f:'#ffd23f',force:1})}
+  if(mode==='now'&&target<0)for(const o of A)if(o.cap&&(v.s>7||o.k)&&(v.s>14||o.a>15||o.k)){const[a,b]=P(o.cap[0],o.cap[1]);if(a<0||a>W||b<0||b>H||used.some(u=>u[0]<a+4&&u[2]>a-4&&u[1]<b+4&&u[3]>b-4))continue;used.push([a-4,b-4,a+4,b+4]);dot(a,b,3,'#ffd23f');put(o.cap[2],a+6,b,13,{al:'left',f:'#ffe99a'})}
+ }
+}
+const list=()=>mode==='kr'?K.snaps:YS,cur=()=>mode==='kr'?ik:iw;
+function setI(i){const n=list().length;i=Math.max(0,Math.min(n-1,i));if(mode==='kr'){const a=wide();ik=i;if(a!==wide())V.kr=null}else iw=i;sel=null;asked=null;render()}
+let asked=null;
+function render(){
+ const now=mode==='now';$('time').hidden=now;$('hist').hidden=now;$('quiz').hidden=!now;$('quizbox').hidden=!now;$('yr').hidden=now;
+ for(const[k,m]of[['t-kr','kr'],['t-w','w'],['t-now','now']])$(k).setAttribute('aria-pressed',mode===m);
+ $('tap').textContent=now?'나라를 누르면 이름과 수도가 나와요. 두 손가락으로 크게 볼 수 있어요.':'지도에서 나라를 눌러 보세요. 두 손가락으로 크게 볼 수 있어요.';
+ if(!now){$('rng').max=list().length-1;$('rng').value=cur();
+  let y,ti,su;if(mode==='kr'){const s=K.snaps[ik];y=s.y;ti=s.title;su=s.sub;
+   $('chips').innerHTML=s.states.map(x=>`<span style="background:${x.c}">${esc(x.n)}</span>`).join('');$('facts').innerHTML=s.facts.map(f=>`<li>${esc(f)}</li>`).join('');
+   $('no').textContent=s.note||'';$('no').hidden=!s.note;$('sr').innerHTML='자료: '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=s.y===1||s.y===-400||s.y===-150?{1:'1세기 무렵','-400':'기원전 4세기 무렵','-150':'기원전 2세기 무렵'}[s.y]:s.id==='now'?'1953년~지금':yt(s.y)}
+  else{y=YS[iw];[ti,su]=WY[y];const s=K.snaps.find(s=>s.id===KW[y]);$('chips').innerHTML='';
+   $('facts').innerHTML=`<li>이때 우리나라: ${s.states.filter(x=>x.ours!==0).map(x=>esc(x.n)).join(', ')}</li>`;const near=Math.abs(s.y-y)>12&&!['stele','sejong','colony','now'].includes(s.id);$('no').hidden=!near;$('no').textContent=near?`우리나라 부분은 ${yt(s.y)} 무렵의 경계로 그렸어요.`:'';$('sr').innerHTML='자료: '+link('hb')+', 우리나라 부분은 '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=y===-1?'기원전 1년 무렵':yt(y)}
+  $('yr').querySelector('span').textContent=ti;$('ti').textContent=ti;$('su').textContent=su;
+  if(asked)$('tap').textContent=asked}
+ draw()}
+function tapAt(px,py){const v=V[mode],x=(px-v.x)/v.s,y=(py-v.y)/v.s,{L}=layer();let hit=null;cx.setTransform(1,0,0,1,0,0);
+ for(let i=L.length-1;i>=0&&!hit;i--)if(cx.isPointInPath(L[i].p,x,y,'evenodd'))hit=L[i];
+ if(mode==='now'&&(!hit||hit.a<1)){let best=18;for(const o of L)if(o.cap){const d=Math.hypot(o.cap[0]*v.s+v.x-px,my(o.cap[1])*v.s+v.y-py);if(o.a<1&&d<best){best=d;hit=o}}}
+ if(target>=0)return;sel=hit;show(hit);draw()}
+function show(h){const t=$('tap');if(!h){t.textContent='바다예요. 색칠된 땅을 눌러 보세요.';return}
+ if(mode==='now'){const d=I[h.i];t.innerHTML=`<b>${esc(d[0])}</b><br>${d[1]?`수도: ${esc(d[1][0])}<br>`:''}${d[2]?'대륙: '+esc(d[2]):''}`;return}
+ if(h.u){t.innerHTML=`<b>작은 나라나 부족이 살던 곳</b><br>${h.n?`원래 자료에 적힌 이름: ${esc(h.n)} (우리말 이름과 시기는 확인하지 못했어요)`:'자료에 이름이 없어요.'}`;return}
+ t.innerHTML=`<b>${esc(h.n)}</b>${h.cap?`<br>중심지: ${esc(h.cap[2])}`:''}`}
+// 움직이기
+const pts=new Map();let moved=0,last=null;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const zoomAt=(x,y,f)=>{const v=V[mode];if(!v)return;const s=Math.max(v.min,Math.min(v.min*60,v.s*f));f=s/v.s;v.x=x-(x-v.x)*f;v.y=y-(y-v.y)*f;v.s=s;clamp();draw()};
+const clamp=()=>{const v=V[mode],a=mode==='kr'?[116,31,141,51]:[-30,-56,330,82],m=60;v.x=Math.min(W-m-a[0]*v.s,Math.max(m-a[2]*v.s,v.x));v.y=Math.min(H-m-my(a[3])*v.s,Math.max(m-my(a[1])*v.s,v.y))};
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,pos(e));if(pts.size===1)moved=0;last=null});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!V[mode])return;const o=pts.get(e.pointerId),n=pos(e);
+ if(pts.size===1){const v=V[mode];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);v.x+=n[0]-o[0];v.y+=n[1]-o[1];clamp();draw()}pts.set(e.pointerId,n);
+ if(pts.size===2){moved=99;const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(last){V[mode].x+=c[0]-last[1][0];V[mode].y+=c[1]-last[1][1];zoomAt(c[0],c[1],d/last[0])}last=[d,c]}});
+const up=e=>{if(e.type==='pointerup'&&pts.size===1&&moved<8&&V[mode])tapAt(...pos(e));pts.delete(e.pointerId);last=null};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(...pos(e),Math.exp(-e.deltaY*.0016))},{passive:false});
+$('zi').onclick=()=>zoomAt(W/2,H/2,1.6);$('zo').onclick=()=>zoomAt(W/2,H/2,1/1.6);$('zr').onclick=()=>{V[mode]=null;draw()};
+// 시간
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='자동 재생'};
+$('play').onclick=()=>{if(timer)return stop();if(cur()===list().length-1)setI(0);$('play').textContent='멈춤';timer=setInterval(()=>{if(cur()>=list().length-1)return stop();setI(cur()+1)},2600)};
+$('rng').oninput=e=>{stop();setI(+e.target.value)};$('prev').onclick=()=>{stop();setI(cur()-1)};$('next').onclick=()=>{stop();setI(cur()+1)};
+$('go').onsubmit=e=>{e.preventDefault();stop();const n=Math.abs(parseInt($('yin').value,10));if(!n){$('tap').textContent='연도를 숫자로 써 주세요.';return}const y=n*+$('era').value,ys=mode==='kr'?K.snaps.map(s=>s.y):YS;let i=0;ys.forEach((a,j)=>{if(a<=y)i=j});if(mode==='kr'&&y>-108&&y<1)i=2;
+ const first=y<ys[0];setI(i);asked=y>1953&&mode==='kr'?`${yt(y)}은 1953년 휴전 뒤 지금까지 이어지는 이 지도로 보면 돼요.`:first?`${yt(y)}은 이 지도보다 앞선 때예요. 가장 오래된 지도를 보여 줄게요.`:`${yt(y)}과 가까운 때의 지도를 보여 줄게요. 그사이 나라나 경계가 달라졌을 수 있으니 연도를 확인해요.`;if(y===ys[i])asked=`${yt(y)} 지도예요.`;render()};
+// 탭
+async function tab(m){stop();endQuiz();sel=null;asked=null;mode=m;if(m!=='kr'&&!M){$('wait').hidden=false;render();try{await load()}catch{$('wait').textContent='지도를 불러오지 못했어요. 새로 고침해 주세요.';return}$('wait').hidden=true}render()}
+$('t-kr').onclick=()=>tab('kr');$('t-w').onclick=()=>tab('w');$('t-now').onclick=()=>tab('now');
+const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});let loading;
+const load=()=>loading??=Promise.all([J('data/world.json'),J('data/modern.json'),J('data/countries.json')]).then(([a,b,c])=>{T=topo(a);I=c;M=topo(b);$('names').innerHTML=c.filter(d=>d[1]).map(d=>`<option value="${esc(d[0])}">`).join('')}).catch(e=>{loading=null;throw e});
+// 찾기와 퀴즈
+const focus=i=>{const d=I[i],s=Math.max(3,Math.min(60,Math.min(W,H)*.45/Math.sqrt(Math.max(d[5],.3))));if(!V.now)fit();const v=V.now;v.s=Math.max(v.min,Math.min(v.min*60,s));v.x=W/2-d[3]*v.s;v.y=H/2-my(d[4])*v.s;clamp()};
+$('find').onsubmit=e=>{e.preventDefault();if(!I)return;const q=$('q').value.trim(),al={호주:'오스트레일리아',남한:'대한민국',한국:'대한민국',우리나라:'대한민국',터키:'튀르키예',타이:'태국',타이완:'대만'}[q]||q;if(!q)return;endQuiz();let i=I.findIndex(d=>d[0]===al);if(i<0)i=I.findIndex(d=>d[1]&&(d[0].includes(al)||d[1][0]===al));if(i<0){$('tap').textContent=`‘${q}’ 나라를 찾지 못했어요. 이름을 다시 확인해 주세요.`;return}
+ focus(i);sel=layer().L.find(o=>o.i===i);show(sel);draw();$('stage').scrollIntoView({block:'nearest'})};
+let score=0,total=0;const endQuiz=()=>{target=-1;$('ans').innerHTML='';$('qn').textContent='문제 내기'};
+$('qn').onclick=()=>{if(!I)return;sel=null;const ok=I.map((d,i)=>[d,i]).filter(([d])=>d[1]&&d[5]>4&&d[1][0]!==d[0]),r=a=>a[Math.random()*a.length|0],[d,i]=r(ok);target=i;const o=new Set([d[1][0]]);const same=ok.filter(([e])=>e[2]===d[2]);while(o.size<4)o.add(r(same.length>5?same:ok)[0][1][0]);
+ $('qq').textContent=`${d[2]}에 있는 ‘${d[0]}’의 수도는 어디일까요?`;$('ans').innerHTML=[...o].sort(()=>Math.random()-.5).map(x=>`<button type="button">${esc(x)}</button>`).join('');$('qn').textContent='다른 문제';
+ $('tap').textContent='노란색으로 빛나는 나라를 보세요.';focus(i);draw();
+ for(const b of $('ans').children)b.onclick=()=>{if($('ans').dataset.d==i)return;$('ans').dataset.d=i;total++;const g=b.textContent===d[1][0];if(g)score++;b.className=g?'ok':'no';for(const c of $('ans').children)if(c.textContent===d[1][0])c.className='ok';$('qq').textContent=`${g?'맞았어요!':'아쉬워요.'} ‘${d[0]}’의 수도는 ${d[1][0]}. (${total}문제 중 ${score}개 맞힘)`};delete $('ans').dataset.d};
+if(!/github\.io$/.test(location.hostname))$('home').hidden=true;
+new ResizeObserver(()=>{const r=$('stage').getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>80)size()}).observe($('stage'));
+document.fonts?.ready.then(()=>draw());document.fonts?.load('20px Jua','고').then(()=>draw()).catch(()=>{});
+J('data/korea.json').then(k=>{K=k;$('wait').hidden=true;ik=K.snaps.findIndex(s=>s.id==='goguryeo');iw=YS.indexOf(1279);size();render();load().catch(()=>{})}).catch(()=>{$('wait').textContent='지도를 불러오지 못했어요. 새로 고침해 주세요.'});
+}
+</script></body></html>
