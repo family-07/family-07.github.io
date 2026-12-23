@@ -70,10 +70,19 @@ textarea{width:100%;font:17px/1.6 'Noto Sans KR',sans-serif;color:var(--ink);bac
 const app=document.getElementById('app'),$=s=>app.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const MAP='../history-map/';
 if(!/github\.io$/.test(location.hostname))document.getElementById('home').hidden=true;
-// 기록 (이 휴대폰에만 남아요)
-const KEY='khistory1';let S={done:{},wrong:{},note:{},best:0};
+// 기록 (이 휴대폰과 가족 구글 시트에 남아요)
+const KEY='khistory1';let S={done:{},wrong:{},note:{},best:0,sentNote:{},queue:[]};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+// 독서 미션과 같은 구글 시트로 보낸다. 인터넷이 끊기면 모아 두었다가 다음에 보낸다
+const SHEET_URL='https://script.google.com/macros/s/AKfycby09j_ItIOwAMypHBEK5njvHHKA0Os7PbyhNprIgtJ23z8HBfVdql_ScKXYlzC8aOYc/exec',LIVE=location.hostname==='family-07.github.io';
+let sending=false;
+async function flush(){if(sending||!LIVE)return;sending=true;try{while(S.queue.length){await fetch(SHEET_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(S.queue[0])});S.queue.shift();save()}}catch{}sending=false}
+const send=row=>{if(!LIVE)return;S.queue.push({at:new Date().toISOString(),device:navigator.userAgent.slice(0,60),book:'한국사 30일',...row});S.queue=S.queue.slice(-200);save();flush()};
+const dayName=n=>`${n}일. ${DAYS[n-1].t}`,progress=()=>`마친 날 ${Object.keys(S.done).length}/29일`;
+const sendResult=(type,chapter,r,memo='')=>{const v=Object.values(r);send({type,chapter,quiz:`${v.length}문제 중 ${v.filter(Boolean).length}개`,memo:[memo,progress()].filter(Boolean).join(' · '),
+ q:Object.keys(r).filter(k=>!r[k]).map(k=>{const[d,j]=k.split('-');return`(${d}일) ${j==='f'?DAYS[d-1].find.q:DAYS[d-1].z[j][0]}`}).join(' / ')})};
+const sendNotes=()=>{for(const n in S.note){const t=S.note[n].trim();if(t&&t!==S.sentNote[n]){S.sentNote[n]=t;send({type:'한 문장',chapter:dayName(n),events:t,memo:progress()})}}};
 const era=n=>ERAS.find(e=>n>=e.d[0]&&n<=e.d[1]),stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // 지도
@@ -122,7 +131,7 @@ function home(){
  ${wr?`<button class="btn sub" data-go="again">틀린 문제 다시 풀기 (${wr}개)</button>`:''}
  ${ERAS.map(e=>`<section class="era" style="--c:${e.c}"><h2>${e.n}</h2><p>${e.w}</p>${Array.from({length:e.d[1]-e.d[0]+1},(_,k)=>row(e.d[0]+k)).join('')}</section>`).join('')}
  <section class="era" style="--c:#135a70"><h2>30일째, 총정리</h2><p>처음부터 끝까지 30문제</p><button class="btn sub" data-go="test">총정리 풀기</button></section>
- <details><summary>이 페이지를 만든 자료</summary>설명과 문제는 새로 썼어요. 주요 사실은 한국민족문화대백과사전에서 확인했고, 날마다 읽기 화면 아래에 자료를 적어 두었어요. 지도는 <a href="${MAP}">시간 여행 지도</a>와 같은 것이에요. 공부 기록은 이 휴대폰에만 남아요.</details></main>`);
+ <details><summary>이 페이지를 만든 자료</summary>설명과 문제는 새로 썼어요. 주요 사실은 한국민족문화대백과사전에서 확인했고, 날마다 읽기 화면 아래에 자료를 적어 두었어요. 지도는 <a href="${MAP}">시간 여행 지도</a>와 같은 것이에요. 공부 기록은 이 휴대폰과 가족 구글 시트에 남아요.</details></main>`);
  paint(()=>draw($('#hero canvas'),{id:n?d.m.at(-1):'now',pt:n&&!d.m.length?d.pt:[]}));
 }
 // 하루 공부
@@ -158,23 +167,25 @@ function run({title,ids,color,again=true,review=false,done}){
  page(title,`<main class="w" id="qz"></main>`,color);next()}
 const dayIds=n=>['0','1','2','3','f'].map(k=>n+'-'+k);
 function quiz(n){run({title:`${n}일째 퀴즈`,ids:mix(dayIds(n)),color:era(n).c,done:r=>{
-  const ok=Object.values(r).filter(Boolean).length,s=ok===5?3:ok>=3?2:1;S.done[n]=Math.max(S.done[n]||0,s);save();
+  const ok=Object.values(r).filter(Boolean).length,s=ok===5?3:ok>=3?2:1;S.done[n]=Math.max(S.done[n]||0,s);save();sendResult('하루 퀴즈',dayName(n),r,`별 ${s}개`);
   $('#qz').innerHTML=`<div class="end"><div class="big" aria-label="별 ${s}개">${stars(s)}</div><h2>5문제 가운데 ${ok}개를 한 번에 맞혔어요</h2></div><label for="nt">오늘 배운 것을 한 문장으로 써 보세요</label><textarea id="nt" maxlength="80" placeholder="누가, 무엇을, 왜 했는지 짧게 써요"></textarea>
   ${n%5===0?`<button class="btn" data-go="mix=${n}">${n-4}~${n}일 모아 풀기</button><button class="btn sub" data-go="day=${n+1}">${n+1}일째로 가기</button>`:n<29?`<button class="btn" data-go="day=${n+1}">${n+1}일째로 가기</button>`:'<button class="btn" data-go="test">총정리 풀기</button>'}<button class="btn sub" data-go="">처음 화면으로</button>`;scrollTo(0,0);
-  const t=$('#nt');t.value=S.note[n]||'';t.oninput=()=>{S.note[n]=t.value;save()}}})}
+  const t=$('#nt');t.value=S.note[n]||'';t.oninput=()=>{S.note[n]=t.value;save()};t.onchange=sendNotes}})}
 const fin=(h,p,extra='')=>{$('#qz').innerHTML=`<div class="end"><div class="big">${h}</div><p>${p}</p></div>${extra}<button class="btn" data-go="">처음 화면으로</button>`;scrollTo(0,0)};
 const count=r=>Object.values(r).filter(Boolean).length;
 function mixed(n){const ds=[n-4,n-3,n-2,n-1,n],one=ds.map(d=>mix(dayIds(d))),ids=mix([...one.map(a=>a[0]),...mix(one.flatMap(a=>a.slice(1))).slice(0,3)]);
- run({title:`${n-4}~${n}일 모아 풀기`,ids,done:r=>fin(`8개 중 ${count(r)}개`,count(r)===8?'한 번에 모두 맞혔어요!':'틀린 문제는 처음 화면에서 다시 풀 수 있어요.')})}
+ run({title:`${n-4}~${n}일 모아 풀기`,ids,done:r=>{sendResult('모아 풀기',`${n-4}~${n}일`,r);fin(`8개 중 ${count(r)}개`,count(r)===8?'한 번에 모두 맞혔어요!':'틀린 문제는 처음 화면에서 다시 풀 수 있어요.')}})}
 function again(){const ids=mix(Object.keys(S.wrong)).slice(0,10);if(!ids.length)return go('');
- run({title:'틀린 문제 다시',ids,review:true,done:()=>{const l=Object.keys(S.wrong).length;fin(l?`남은 문제 ${l}개`:'모두 풀었어요!',l?'같은 문제를 여러 번 맞혀야 목록에서 사라져요.':'틀린 문제를 모두 익혔어요.')}})}
+ run({title:'틀린 문제 다시',ids,review:true,done:r=>{const l=Object.keys(S.wrong).length;sendResult('틀린 문제 다시 풀기','',r,`남은 문제 ${l}개`);fin(l?`남은 문제 ${l}개`:'모두 풀었어요!',l?'같은 문제를 여러 번 맞혀야 목록에서 사라져요.':'틀린 문제를 모두 익혔어요.')}})}
 function test(){const x=1+(Math.random()*29|0),ids=DAYS.flatMap((_,i)=>{const a=mix(dayIds(i+1));return a.slice(0,i+1===x?2:1)});
- run({title:'총정리 30문제',ids,again:false,done:r=>{const c=count(r);S.best=Math.max(S.best,c);save();
+ run({title:'총정리 30문제',ids,again:false,done:r=>{const c=count(r);S.best=Math.max(S.best,c);save();sendResult('총정리','30일. 총정리',r,`최고 ${S.best}점`);
   fin(`30점 중 ${c}점`,c>=27?'한국사의 큰 흐름을 아주 잘 알고 있어요!':c>=20?'큰 흐름을 잘 잡았어요. 틀린 시대를 한 번 더 봐요.':'틀린 시대를 다시 읽고 또 도전해요.',ERAS.map(e=>{const a=Object.entries(r).filter(([k])=>{const d=+k.split('-')[0];return d>=e.d[0]&&d<=e.d[1]});return`<div class="pe"><span>${e.n}</span><b>${a.filter(v=>v[1]).length} / ${a.length}</b></div>`}).join('')+'<p></p>')}})}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-function route(){const h=new URLSearchParams(location.hash.slice(1)),n=+h.get('day'),m=+h.get('mix');
+function route(){sendNotes();const h=new URLSearchParams(location.hash.slice(1)),n=+h.get('day'),m=+h.get('mix');
  if(n>=1&&n<=29&&n%1===0)return({map,quiz})[h.get('step')]?.(n)??(['map','quiz'].includes(h.get('step'))||read(n));
  if(m&&m%5===0&&m<=25)return mixed(m);if(h.has('again'))return again();if(h.has('test'))return test();home()}
-addEventListener('hashchange',route);route();
+// 시트에 연결하기 전에 푼 기록은 한 번만 모아서 보낸다
+if(LIVE&&!S.linked){S.linked=1;save();const d=Object.keys(S.done);if(d.length)send({type:'지난 기록',chapter:'시트에 연결하기 전 기록',quiz:progress(),memo:S.best?`총정리 최고 ${S.best}점`:'',events:d.map(n=>`${n}일 별 ${S.done[n]}개`).join(', ')})}
+addEventListener('online',flush);addEventListener('hashchange',route);route();flush();
 }
 </script></body></html>
