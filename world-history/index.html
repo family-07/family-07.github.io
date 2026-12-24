@@ -42,6 +42,7 @@ main{padding-top:0;padding-bottom:64px}
 .why{margin:24px 0;background:var(--soft);border-radius:16px;padding:14px 16px}
 .why p{margin:0}.why i{display:block;font:400 17px/1.8 Jua,sans-serif;color:var(--era)}
 .kr{margin:0 0 24px;border:2px solid var(--era);border-radius:16px;padding:12px 16px}.kr b{display:block;font:400 17px/1.8 Jua,sans-serif;color:var(--era)}.kr a{color:#0d5f7a;display:inline-block;padding:8px 0}
+figure{margin:14px 0 4px}figure img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;background:var(--soft);border-radius:16px}figcaption{padding:8px 2px 0;line-height:1.55}figcaption small{display:block;font-size:13px;color:#4a6670}figcaption a{color:inherit}
 details{font-size:15px;margin:18px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 details a{color:#0d5f7a;display:inline-block;padding:6px 0}
 .cvb{position:relative;height:min(58vh,480px);background:var(--sea);overflow:hidden}
@@ -66,6 +67,7 @@ textarea{width:100%;font:17px/1.6 'Noto Sans KR',sans-serif;color:var(--ink);bac
 <header><div class="w"><b id="hd">세계사 30일</b><a href="../" id="home">게임방으로</a></div></header>
 <div id="app"></div>
 <script src="lessons.js"></script>
+<script src="pics.js"></script>
 <script>
 {
 const app=document.getElementById('app'),$=s=>app.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -141,13 +143,14 @@ function home(){
  ${wr?`<button class="btn sub" data-go="again">틀린 문제 다시 풀기 (${wr}개)</button>`:''}
  ${ERAS.map(e=>`<section class="era" style="--c:${e.c}"><h2>${e.n}</h2><p>${e.w}</p>${Array.from({length:e.d[1]-e.d[0]+1},(_,k)=>row(e.d[0]+k)).join('')}</section>`).join('')}
  <section class="era" style="--c:#135a70"><h2>30일째, 총정리</h2><p>처음부터 끝까지 30문제</p><button class="btn sub" data-go="test">총정리 풀기</button></section>
- <details><summary>이 페이지를 만든 자료</summary>설명과 문제는 새로 썼어요. 주요 사실은 미국의 공개 대학 교과서 <a href="https://openstax.org/details/books/world-history-volume-1" target="_blank" rel="noopener">오픈스택스 세계사</a>와 위키백과에서 확인했고, 날마다 읽기 화면 아래에 자료를 적어 두었어요. 지도는 <a href="${MAP}#w=1500">시간 여행 지도</a>와 같은 것이에요. 옛 나라의 경계는 실제와 조금 다를 수 있어요. 공부 기록은 이 휴대폰과 가족 구글 시트에 남아요.</details></main>`);
+ <details><summary>이 페이지를 만든 자료</summary>설명과 문제는 새로 썼어요. 주요 사실은 미국의 공개 대학 교과서 <a href="https://openstax.org/details/books/world-history-volume-1" target="_blank" rel="noopener">오픈스택스 세계사</a>와 위키백과에서 확인했고, 날마다 읽기 화면 아래에 자료를 적어 두었어요. 그림과 사진은 위키미디어 공용 등에 자유롭게 쓸 수 있게 공개된 것이고, 크기를 줄여서 실었어요. 그림마다 만든 사람과 이용 조건을 적었어요. 지도는 <a href="${MAP}#w=1500">시간 여행 지도</a>와 같은 것이에요. 옛 나라의 경계는 실제와 조금 다를 수 있어요. 공부 기록은 이 휴대폰과 가족 구글 시트에 남아요.</details></main>`);
  paint(()=>draw($('#hero canvas'),n?{y:d.m.at(-1),b:d.b,pt:d.m.length?[]:d.pt}:{y:'now',b:[-30,-50,330,72]}));
 }
 // 하루 공부
 const head=(n,st)=>{const d=DAYS[n-1];return`<div class="top"><div class="w"><p>${n}일째 · ${esc(d.y)}</p><h1>${esc(d.t)}</h1></div></div><div class="w steps">${[['read','읽기'],['map','지도'],['quiz','퀴즈']].map(([k,t])=>`<button data-go="day=${n}&step=${k}"${k===st?' aria-current="step"':''}>${t}</button>`).join('')}</div>`};
+const pic=n=>{const p=PICS[n];return p?`<figure><img src="img/${n}.jpg" width="${p[0]}" height="${p[1]}" alt="${esc(p[2])}"><figcaption>${esc(p[3])}<small>${esc(p[4])} · <a href="${esc(p[5])}" target="_blank" rel="noopener">원본 보기</a></small></figcaption></figure>`:''};
 function read(n){const d=DAYS[n-1];
- page('세계사 30일',head(n,'read')+`<main class="w"><p class="ask">${esc(d.q)}</p>${d.s.map(([h,p])=>`<section class="s"><h3>${esc(h)}</h3><p>${esc(p)}</p></section>`).join('')}
+ page('세계사 30일',head(n,'read')+`<main class="w"><p class="ask">${esc(d.q)}</p>${pic(n)}${d.s.map(([h,p])=>`<section class="s"><h3>${esc(h)}</h3><p>${esc(p)}</p></section>`).join('')}
  <div class="why"><p><i>왜?</i>${esc(d.why[0])}</p><p><i>그래서</i>${esc(d.why[1])}</p></div>
  <div class="kr"><b>그때 우리나라는?</b>${esc(d.kr[0])}<br><a href="${KH}#day=${d.kr[1]}">한국사 ${d.kr[1]}일째 보기</a></div>
  <button class="btn" data-go="day=${n}&step=map">지도에서 보기</button>
