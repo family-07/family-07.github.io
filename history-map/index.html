@@ -184,6 +184,7 @@ function paint(){
  }
 }
 const STUDY={"gojoseon": [3], "wiman": [4], "many": [4, 5], "baekje": [5, 6, 7], "goguryeo": [6], "silla": [7, 8, 9], "unified": [9], "balhae0": [10], "balhae": [10], "later3": [11], "goryeo": [11, 12], "goryeo2": [12, 13], "won": [13, 14], "gongmin": [14], "joseon": [15, 16], "sejong": [16, 17, 18, 19], "stele": [20, 21, 22, 23], "empire": [24, 25], "colony": [25, 26, 27], "liberation": [28], "now": [28, 29]},DAYT=["돌을 깨서 쓰던 사람들", "그릇을 굽고 마을을 이루다", "첫 나라 고조선", "고조선의 법과 여러 나라", "고구려·백제·신라·가야의 시작", "넓은 땅을 누빈 고구려", "한강을 두고 겨룬 백제와 신라", "금관과 향로에 담긴 솜씨", "신라가 삼국을 통일하다", "남쪽의 신라, 북쪽의 발해", "왕건이 다시 하나로 모으다", "말로 막고 힘으로 막다", "몽골에 맞서 버틴 고려", "청자와 직지, 저물어 가는 고려", "새 나라 조선, 새 도읍 한양", "세종, 백성을 위해 만들다", "조선 사람들의 하루와 신분", "임진왜란과 이순신", "남한산성의 겨울, 병자호란", "영조와 정조, 달라지는 조선", "서양 배가 나타나다", "참다못해 일어선 백성들", "항구가 열리다", "농민의 외침, 황제의 나라", "나라를 빼앗기다", "대한 독립 만세!", "끝내 되찾은 빛, 광복", "둘로 나뉜 땅, 6·25 전쟁", "우리 손으로 키운 대한민국"];// 한국사 30일 공부 페이지의 날
+const WSTUDY={"-500": [4, 5], "-323": [5, 7], "-200": [6, 7, 8], "-1": [8], "400": [9], "500": [9], "700": [10], "800": [10, 11], "1100": [12, 13], "1279": [13, 14], "1500": [15, 16, 17], "1600": [17, 19], "1700": [18, 20], "1783": [21], "1815": [22], "1880": [23, 24], "1914": [24, 25], "1920": [25], "1938": [26], "1945": [26, 27], "1960": [27, 28], "1994": [28]},WDAYT=["강가에 도시가 생기다", "나일강과 피라미드", "인더스와 황허, 그 밖의 문명", "시민이 정하는 나라, 아테네", "페르시아와 알렉산드로스", "붓다와 아소카왕", "진시황과 비단길", "지중해를 차지한 로마", "크리스트교와 둘로 나뉜 로마", "이슬람과 지혜의 도시 바그다드", "당나라와 장안", "영주와 기사, 그리고 십자군", "초원에서 온 몽골 제국", "황금의 나라 말리", "마야, 아스테카, 잉카", "흑사병과 르네상스", "바다로 나간 사람들", "빼앗긴 자유, 노예 무역", "질문을 던진 사람들", "아시아의 큰 제국들", "왕 없는 나라, 미국", "프랑스 혁명과 나폴레옹", "기계가 바꾼 세상", "힘센 나라가 약한 나라를 나누다", "제1차 세계 대전", "제2차 세계 대전", "독립을 되찾은 나라들", "냉전과 달에 간 사람들", "함께 푸는 세계의 숙제"];// 세계사 30일 공부 페이지의 날
 const list=()=>mode==='kr'?K.snaps:YS,cur=()=>mode==='kr'?ik:iw;
 function setI(i){const n=list().length;i=Math.max(0,Math.min(n-1,i));if(mode==='kr'){const a=wide();ik=i;if(a!==wide())V.kr=null}else iw=i;sel=null;asked=null;render()}
 let asked=null;
@@ -195,7 +196,7 @@ function render(){
   let y,ti,su;if(mode==='kr'){const s=K.snaps[ik];y=s.y;ti=s.title;su=s.sub;
    $('chips').innerHTML=s.states.map(x=>`<span style="background:${x.c}">${esc(x.n)}</span>`).join('');$('facts').innerHTML=s.facts.map(f=>`<li>${esc(f)}</li>`).join('');
    $('study').innerHTML=(STUDY[s.id]||[]).map(d=>`<a href="../korean-history/#day=${d}">${d}일째 공부: ${esc(DAYT[d-1])}</a>`).join('');$('no').textContent=s.note||'';$('no').hidden=!s.note;$('sr').innerHTML='자료: '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=s.y===1||s.y===-400||s.y===-150?{1:'1세기 무렵','-400':'기원전 4세기 무렵','-150':'기원전 2세기 무렵'}[s.y]:s.id==='now'?'1953년~지금':yt(s.y)}
-  else{y=YS[iw];[ti,su]=WY[y];$('study').innerHTML='';const s=K.snaps.find(s=>s.id===KW[y]);$('chips').innerHTML='';
+  else{y=YS[iw];[ti,su]=WY[y];$('study').innerHTML=(WSTUDY[y]||[]).map(d=>`<a href="../world-history/#day=${d}">세계사 ${d}일째 공부: ${esc(WDAYT[d-1])}</a>`).join('');const s=K.snaps.find(s=>s.id===KW[y]);$('chips').innerHTML='';
    $('facts').innerHTML=`<li>이때 우리나라: ${s.states.filter(x=>x.ours!==0).map(x=>esc(x.n)).join(', ')}</li>`;const near=Math.abs(s.y-y)>12&&!['stele','sejong','colony','now'].includes(s.id);$('no').hidden=!near;$('no').textContent=near?`우리나라 부분은 ${yt(s.y)} 무렵의 경계로 그렸어요.`:'';$('sr').innerHTML='자료: '+link('hb')+', 우리나라 부분은 '+s.src.split(',').map(link).join(', ');$('yr').querySelector('b').textContent=y===-1?'기원전 1년 무렵':yt(y)}
   $('yr').querySelector('span').textContent=ti;$('ti').textContent=ti;$('su').textContent=su;
   if(asked)$('tap').textContent=asked}
@@ -252,6 +253,8 @@ $('qn').onclick=()=>{if(!I)return;sel=null;const ok=I.map((d,i)=>[d,i]).filter((
 const fromHash=()=>{const h=new URLSearchParams(location.hash.slice(1)),id=h.get('scene'),y=parseInt(h.get('year'),10);let i=-1;
  if(id)i=K.snaps.findIndex(s=>s.id===id);else if(y)K.snaps.forEach((s,j)=>{if(s.y<=y)i=j});
  if(i>=0){if(mode!=='kr')tab('kr');stop();setI(i)}
+ const w=h.get('w');if(w==='now')tab('now');else if(w&&YS.includes(+w)){iw=YS.indexOf(+w);tab('w')}
+ const wd=+h.get('wday');if(wd>=1&&wd<=29){const a=$('home');a.href=`../world-history/#day=${wd}&step=map`;a.textContent='공부로 돌아가기';a.hidden=false}
  const d=+h.get('day');if(d>=1&&d<=29){const a=$('home');a.href=`../korean-history/#day=${d}&step=map`;a.textContent='공부로 돌아가기';a.hidden=false}};
 addEventListener('hashchange',()=>{if(K)fromHash()});
 if(!/github\.io$/.test(location.hostname))$('home').hidden=true;
